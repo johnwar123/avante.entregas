@@ -70,7 +70,6 @@
               </select>
             </div>
           </div>
-          </div>
           <div id="camposEmailSenha" class="space-y-3">
             <div>
               <label class="block text-xs font-medium text-gray-600 mb-1">E-mail</label>
@@ -439,8 +438,8 @@
         return;
       }
 
-      const { data: { session }, error } = await sb.auth.getSession();
-      if (error || !session || !session.user) return;
+      const { data: { session }, error: errSession } = await sb.auth.getSession();
+      if (errSession || !session || !session.user) return;
 
       const usuario = session.user;
       const perfil = await buscarPerfil(usuario.id);
