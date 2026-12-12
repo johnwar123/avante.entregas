@@ -1,0 +1,4 @@
+notificacoes/__pycache__/
+supabase/.temp/
+.env
+*.local.py
