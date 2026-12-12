@@ -303,7 +303,13 @@
     const SUPABASE_URL = 'https://powtnmrmxbspzgowktlv.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ulgYXRZ8PlEOl1UaT5XUhg_y9LCMKnX';
 
-    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: {
+        persistSession: true,
+        detectSessionInUrl: true,
+        flowType: 'pkce'
+      }
+    });
     let modoAuth = 'login';
     let usuarioAtual = null;
     let perfilAtual = null;
