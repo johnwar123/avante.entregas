@@ -49,6 +49,7 @@
         <div class="flex border-b border-gray-100 mb-6">
           <button id="tabLogin" onclick="mudarAba('login')" class="flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50">Entrar</button>
           <button id="tabCadastro" onclick="mudarAba('cadastro')" class="flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition">Criar Conta</button>
+          <button id="tabWhatsapp" onclick="mudarAba('whatsapp')" class="flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition">WhatsApp</button>
         </div>
 
         <form id="formAuth" onsubmit="autenticar(event)" class="space-y-3">
@@ -68,6 +69,23 @@
                 <option value="entregador">Sou Entregador (Motoboy)</option>
                 <option value="admin">Sou Administrador</option>
               </select>
+            </div>
+          </div>
+          <div id="camposWhatsapp" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">WhatsApp (com DDD)</label>
+              <input type="tel" id="whatsappTelefone" placeholder="(11) 99999-9999" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="btnSolicitarCodigo" onclick="solicitarCodigoWhatsapp()" class="flex-1 bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Solicitar Código</button>
+              <button type="button" id="btnReenviarCodigo" onclick="solicitarCodigoWhatsapp()" class="hidden flex-1 bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Reenviar</button>
+            </div>
+            <div id="campoCodigoWhatsapp" class="hidden space-y-2">
+              <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Código de 6 dígitos</label>
+                <input type="text" id="whatsappCodigo" placeholder="123456" maxlength="6" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+              </div>
+              <button type="button" id="btnValidarCodigo" onclick="validarCodigoWhatsapp()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Validar Código e Entrar</button>
             </div>
           </div>
           <div>
@@ -613,6 +631,78 @@
             <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">WhatsApp:</span> ${esc(p.telefone || '—')}</p>
             <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">E-mail:</span> ${esc(p.email || '—')} | <span class="font-medium">Saldo: ${brl(p.saldo_creditos)}</span></p>
           </div>`).join('');
+      }
+    }
+
+    function mudarAba(modo) {
+      modoAuth = modo;
+      $('camposCadastro').classList.toggle('hidden', modo !== 'cadastro');
+      $('camposWhatsapp').classList.toggle('hidden', modo !== 'whatsapp');
+      $('btnSubmitAuth').innerText = modo === 'login' ? 'Entrar no Sistema' : modo === 'cadastro' ? 'Criar Conta' : 'Solicitar Código';
+      $('tabLogin').className = modo === 'login' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
+      $('tabCadastro').className = modo === 'cadastro' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
+      $('tabWhatsapp').className = modo === 'whatsapp' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
+    }
+
+    async function solicitarCodigoWhatsapp() {
+      const telefone = $('whatsappTelefone').value.trim();
+      const msg = $('msgAuth');
+      const btn = $('btnSolicitarCodigo');
+      if (!telefone) { msg.innerText = 'Informe o WhatsApp com DDD.'; return; }
+      msg.innerText = 'Solicitando código...';
+      setLoading('btnSolicitarCodigo', true);
+
+      try {
+        const resp = await fetch('https://powtnmrmxbspzgowktlv.supabase.co/functions/v1/login-whatsapp/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ telefone }),
+        });
+        const data = await resp.json();
+        if (!data.ok) { msg.innerText = 'Erro ao solicitar código. Tente novamente.'; setLoading('btnSolicitarCodigo', false); return; }
+        $('btnSolicitarCodigo').classList.add('hidden');
+        $('btnReenviarCodigo').classList.remove('hidden');
+        $('campoCodigoWhatsapp').classList.remove('hidden');
+        msg.innerText = data.mensagem || 'Se este número estiver cadastrado, você receberá um código por WhatsApp.';
+      } catch (e) {
+        msg.innerText = 'Erro inesperado. Tente novamente.';
+      } finally {
+        setLoading('btnSolicitarCodigo', false);
+      }
+    }
+
+    async function validarCodigoWhatsapp() {
+      const telefone = $('whatsappTelefone').value.trim();
+      const codigo = $('whatsappCodigo').value.trim();
+      const msg = $('msgAuth');
+      const btn = $('btnValidarCodigo');
+      if (!telefone || !codigo) { msg.innerText = 'Informe o WhatsApp e o código.'; return; }
+      if (!/^\d{6}$/.test(codigo)) { msg.innerText = 'O código deve ter 6 dígitos.'; return; }
+      msg.innerText = 'Validando código...';
+      setLoading('btnValidarCodigo', true);
+
+      try {
+        const resp = await fetch('https://powtnmrmxbspzgowktlv.supabase.co/functions/v1/login-whatsapp/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ telefone, codigo }),
+        });
+        const data = await resp.json();
+        if (!data.valido) { msg.innerText = data.erro || 'Código inválido ou expirado.'; setLoading('btnValidarCodigo', false); return; }
+
+        // Restaura sessão com os tokens retornados pela Edge Function
+        const { error: errSet } = await sb.auth.setSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+        });
+        if (errSet) { msg.innerText = 'Erro ao criar sessão: ' + errSet.message; setLoading('btnValidarCodigo', false); return; }
+
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) iniciarSessao(session.user);
+      } catch (e) {
+        msg.innerText = 'Erro inesperado. Tente novamente.';
+      } finally {
+        setLoading('btnValidarCodigo', false);
       }
     }
 

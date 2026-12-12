@@ -46,16 +46,8 @@ Canal `entregas-rt` com `postgres_changes` na tabela `public.entregas` — já c
 
 ## Próximos passos
 
-1. Criar o repositório remoto `johnwar123/avante-entregas` no GitHub (ainda não existe).
-2. Adicionar remote e fazer push:
-   ```sh
-   git remote add origin https://github.com/johnwar123/avante-entregas.git
-   git branch -M main
-   git push -u origin main
-   ```
-   (`gh` CLI não está instalado nesta máquina — criar o repositório pelo site do GitHub ou fornecer um token para eu criar via API.)
-3. Criar projeto no Supabase, aplicar `supabase/migrations/001_initial_schema.sql` no SQL Editor.
-4. Copiar `SUPABASE_URL` e `SUPABASE_ANON_KEY` para o frontend (GitHub Pages ou diretamente no `index.html`).
-5. Habilitar Realtime na tabela `entregas` e RLS já está ativo pela migração.
-6. Publicar no GitHub Pages (Settings → Pages → branch `main`, pasta `/` ou `docs/` conforme desejar).
-7. Testar fluxos: login admin/loja/entregador, criar entrega, aceitar corrida, coletar, concluir, cancelar.
+1. Criar projeto no Supabase, aplicar `supabase/migrations/001_initial_schema.sql` no SQL Editor.
+2. Copiar `SUPABASE_URL` e `SUPABASE_ANON_KEY` para o frontend (GitHub Pages ou diretamente no `index.html`).
+3. Habilitar Realtime na tabela `entregas` e RLS já está ativo pela migração.
+4. Publicar no GitHub Pages (Settings → Pages → branch `main`, pasta `/` ou `docs/` conforme desejar).
+5. Testar fluxos: login admin/loja/entregador, criar entrega, aceitar corrida, coletar, concluir, cancelar.
