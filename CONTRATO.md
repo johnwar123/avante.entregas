@@ -40,6 +40,24 @@ Fonte única de verdade para todos os bots. **Leia antes de começar. Não mude 
 
 Índices: `entregas(loja_id)`, `entregas(entregador_id)`, `entregas(status)`, `entregas(criado_em)`.
 
+### `codigos_login`
+| Coluna | Tipo | Notas |
+|---|---|---|
+| id | uuid PK | default gen_random_uuid() |
+| telefone | text not null | telefone com DDD |
+| telefone_normalizado | text not null | apenas dígitos, índice único |
+| codigo_hash | text not null | hash do código de 6 dígitos |
+| codigo_salt | text not null | salt do hash |
+| tentativas_solicitacao | integer not null default 0 | |
+| tentativas_verificacao | integer not null default 0 | |
+| enviado | boolean not null default false | |
+| usado | boolean not null default false | |
+| expira_em | timestamptz not null | |
+| criado_em | timestamptz not null default now() | |
+
+Índices: `codigos_login(telefone_normalizado, criado_em)`, `codigos_login(enviado, expira_em)`.
+RLS: ativado, política `codigos_login_service_role_only` — somente `service_role` acessa (for all).
+
 ## 3. Status e transições
 
 Valores permitidos em `entregas.status` (exatamente assim, minúsculos, sem acento):
@@ -117,3 +135,4 @@ Cada bot mexe **só nos seus arquivos**.
 | Data | Quem | Mudança |
 |---|---|---|
 | 2026-12-12 | criação | versão inicial (baseada em `supabase/migrations/001_initial_schema.sql`) |
+| 2026-12-12 | login WhatsApp | tabela `codigos_login` (RLS service_role only), Edge Functions login-whatsapp-request/verify, aba WhatsApp no index.html, script notificacoes/enviar_whatsapp.py |
