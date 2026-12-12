@@ -462,7 +462,7 @@
       e.preventDefault();
       const msg = $('msgCompletarCadastro');
       const btn = $('btnCompletarCadastro');
-      const nome = $('cadNome').value.trim();
+      const nome = $('cadNome').value.trim() || (usuarioGooglePendente?.user_metadata?.full_name || '');
       const telefone = $('cadTelefone').value.trim();
       const tipo = $('cadTipo').value;
       msg.innerText = '';
@@ -472,29 +472,18 @@
       btn.disabled = true; btn.innerText = 'Criando...';
 
       try {
-        // Verifica se telefone já está cadastrado em outro perfil
-        const { data: existente } = await sb.from('perfis').select('id').eq('telefone', telefone).maybeSingle();
-        if (existente) {
-          msg.innerText = 'Este WhatsApp já está cadastrado. Use outro número.';
-          btn.disabled = false; btn.innerText = 'Criar Perfil e Entrar';
-          return;
-        }
-
-        // Cria perfil para o usuário Google pendente
+        // Cria perfil para o usuário Google pendente via RPC
         const usuario = usuarioGooglePendente;
         if (!usuario) { msg.innerText = 'Sessão Google expirada. Tente entrar novamente.'; btn.disabled = false; btn.innerText = 'Criar Perfil e Entrar'; return; }
 
-        const { error } = await sb.from('perfis').insert({
-          id: usuario.id,
-          nome,
-          telefone,
-          tipo,
-          saldo_creditos: 0,
-          email: usuario.email || ''
+        const { error } = await sb.rpc('completar_perfil', {
+          p_nome: nome,
+          p_telefone: telefone,
+          p_tipo: tipo
         });
 
         if (error) {
-          if (/duplicate|unique|já cadastrado|already exists/i.test(error.message)) {
+          if (error.code === '23505' || /unique|já cadastrado|already exists/i.test(error.message)) {
             msg.innerText = 'Este WhatsApp já está cadastrado. Use outro número.';
           } else {
             msg.innerText = 'Erro: ' + error.message;
