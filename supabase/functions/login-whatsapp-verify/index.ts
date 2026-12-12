@@ -90,6 +90,17 @@ Deno.serve(async (req) => {
 
   await sb.from('codigos_login').update({ usado: true, status: 'verificado' }).eq('id', registro.id);
 
+  // Busca o perfil para obter o e-mail (usado para criar sessão no Auth)
+  const { data: perfil } = await sb
+    .from('perfis')
+    .select('email, nome, tipo')
+    .eq('telefone_normalizado', telefoneNormalizado)
+    .maybeSingle();
+
+  if (!perfil?.email) {
+    return new Response(JSON.stringify({ valido: false, erro: 'Perfil não encontrado' }), { status: 200 });
+  }
+
   // Cria sessão no servidor via admin API (service_role)
   const { data: authUsers2, error: errList2 } = await sb.auth.admin.listUsers();
   if (errList2) {

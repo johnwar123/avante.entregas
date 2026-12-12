@@ -12,8 +12,6 @@ function normalizarTelefone(tel: string): string {
   return d.startsWith('55') ? d : '55' + d;
 }
 
-
-
 Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ error: 'Método não permitido' }), { status: 405 });
