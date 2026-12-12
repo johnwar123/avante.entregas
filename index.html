@@ -345,7 +345,16 @@
           if (!nome || !telefone) { msg.innerText = 'Preencha nome e WhatsApp.'; setLoading('btnSubmitAuth', false); return; }
 
           const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nome, telefone, tipo } } });
-          if (error) { msg.innerText = 'Erro: ' + error.message; setLoading('btnSubmitAuth', false); return; }
+          if (error) {
+            const mensagem = error.message || '';
+            if (/telefone|unique|duplicate|já cadastrado|already exists/i.test(mensagem)) {
+              msg.innerText = 'Este WhatsApp já está cadastrado. Tente entrar ou use outro número.';
+            } else {
+              msg.innerText = 'Erro: ' + mensagem;
+            }
+            setLoading('btnSubmitAuth', false);
+            return;
+          }
           if (!data.session) { msg.innerText = 'Conta criada! Confirme seu e-mail e depois entre.'; setLoading('btnSubmitAuth', false); return; }
           iniciarSessao(data.user);
         } else {
