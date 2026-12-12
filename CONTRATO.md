@@ -2,14 +2,15 @@
 
 Fonte única de verdade para todos os bots. **Leia antes de começar. Não mude nomes, colunas ou status por conta própria.** Se precisar de uma mudança, edite este arquivo primeiro e registre em "Histórico".
 
-> Se o bot de backend já criou algo diferente, ajuste este arquivo para refletir o que existe no banco e avise os outros bots.
+> A migração `supabase/migrations/001_initial_schema.sql` é a fonte da verdade. Este contrato espelha o que está nela. Não remova: `admin`, `saldo_creditos`, `comissao_app`, `valor_corrida`, `aceitar_entrega` nem `atualizar_status_entrega`.
 
 ## 1. Papéis
 
-| Papel | Valor em `perfis.papel` | O que faz |
+| Papel | Valor em `perfis.tipo` | O que faz |
 |---|---|---|
 | Loja | `loja` | Cria entregas, acompanha status, cancela |
-| Entregador | `entregador` | Vê entregas pendentes, aceita, coleta, conclui |
+| Entregador | `entregador` | Vê corridas disponíveis, aceita, coleta, conclui |
+| Admin | `admin` | Vê todas as entregas e usuários, altera qualquer status |
 
 ## 2. Tabelas
 
@@ -17,100 +18,102 @@ Fonte única de verdade para todos os bots. **Leia antes de começar. Não mude 
 | Coluna | Tipo | Notas |
 |---|---|---|
 | id | uuid (PK) | = `auth.users.id` |
-| papel | text | `loja` ou `entregador` |
-| nome | text | nome da loja ou do entregador |
-| telefone | text | com DDD, só números |
-| criado_em | timestamptz | default `now()` |
+| nome | text not null | nome da loja ou do entregador |
+| email | text not null unique | |
+| telefone | text | com DDD |
+| tipo | text not null | `loja` \| `entregador` \| `admin`, default `loja` |
+| saldo_creditos | numeric(12,2) not null default 0 | crédito do entregador para pagar comissão |
+| criado_em | timestamptz not null default now() | |
 
 ### `entregas`
 | Coluna | Tipo | Notas |
 |---|---|---|
-| id | uuid (PK) | default `gen_random_uuid()` |
-| loja_id | uuid | FK `perfis.id` (papel `loja`) |
-| entregador_id | uuid null | FK `perfis.id` (papel `entregador`), preenchido ao aceitar |
-| cliente_nome | text | |
-| cliente_telefone | text | |
-| endereco | text | endereço de entrega |
-| descricao | text | itens ou observações |
-| valor_pedido | numeric(10,2) | |
-| taxa_entrega | numeric(10,2) | |
-| status | text | ver seção 3 |
-| criado_em | timestamptz | default `now()` |
-| aceito_em | timestamptz null | |
-| coletado_em | timestamptz null | |
-| concluido_em | timestamptz null | |
-| cancelado_em | timestamptz null | |
+| id | bigint identity PK | |
+| loja_id | uuid not null FK perfis.id | |
+| entregador_id | uuid FK perfis.id | preenchido ao aceitar |
+| endereco_coleta | text not null | |
+| endereco_entrega | text not null | |
+| valor_corrida | numeric(12,2) not null check >= 0 | |
+| comissao_app | numeric(12,2) not null default 0 | 10% de valor_corrida (trigger) |
+| status | text not null | `pendente` \| `aceita` \| `coletada` \| `concluida` \| `cancelada`, default `pendente` |
+| criado_em | timestamptz not null default now() | |
+
+Índices: `entregas(loja_id)`, `entregas(entregador_id)`, `entregas(status)`, `entregas(criado_em)`.
 
 ## 3. Status e transições
 
 Valores permitidos em `entregas.status` (exatamente assim, minúsculos, sem acento):
 
-`pendente`  `aceita`  `coletada`  `concluida`
-`pendente` ou `aceita`  `cancelada`
+`pendente`  `aceita`  `coletada`  `concluida`  `cancelada`
 
 | De | Para | Quem pode |
 |---|---|---|
-| pendente | aceita | entregador |
-| aceita | coletada | entregador da entrega |
-| coletada | concluida | entregador da entrega |
-| pendente, aceita | cancelada | loja dona da entrega |
+| pendente | cancelada | loja dona da entrega |
+| aceita | coletada | entregador da corrida |
+| coletada | concluida | entregador da corrida |
+| qualquer | qualquer | admin |
 
 Nenhuma outra transição é permitida.
 
 ## 4. Funções (RPC)
 
-O frontend **só muda status chamando estas funções**, nunca com `update` direto na tabela.
+O frontend muda status **somente** chamando estas funções, nunca `update` direto na tabela.
 
 | Função | Parâmetros | Quem chama | Efeito |
 |---|---|---|---|
-| `criar_entrega` | cliente_nome, cliente_telefone, endereco, descricao, valor_pedido, taxa_entrega | loja | cria com status `pendente` e `loja_id = auth.uid()` |
-| `aceitar_entrega` | entrega_id | entregador | `pendente`  `aceita`, define `entregador_id = auth.uid()` (falha se já foi aceita) |
-| `coletar_entrega` | entrega_id | entregador | `aceita`  `coletada` |
-| `concluir_entrega` | entrega_id | entregador | `coletada`  `concluida` |
-| `cancelar_entrega` | entrega_id | loja | `pendente`/`aceita`  `cancelada` |
+| `aceitar_entrega` | p_id bigint | entregador | `pendente`  `aceita`, define `entregador_id = auth.uid()`, débita comissão do saldo (falha se entrega não for pendente, entregador já tiver corrida em andamento ou saldo insuficiente) |
+| `atualizar_status_entrega` | p_id bigint, p_status text | loja / entregador / admin | transições válidas conforme seção 3; ao concluir (`concluida`), repassa a comissão ao entregador |
 
-Todas retornam a linha atualizada de `entregas` ou erro com mensagem clara em português.
+Todas lançam exceção com mensagem clara em português em caso de falha.
 
-## 5. Regras de acesso (RLS)
+## 5. Trigger
 
-- `perfis`: cada usuário lê e edita só o próprio perfil. Loja pode ler nome e telefone do entregador da sua entrega, e o entregador pode ler os da loja.
-- `entregas`:
-  - Loja: lê só as entregas com `loja_id = auth.uid()`.
-  - Entregador: lê as entregas `pendente` (para escolher) e as que têm `entregador_id = auth.uid()`.
-  - Nenhum `insert`/`update`/`delete` direto: tudo passa pelas funções da seção 4.
-- No frontend usar **somente a anon key**. A `service_role` nunca vai para o código.
+`trg_entregas_calc_comissao` — `before insert` em `public.entregas`, chama `public.calc_comissao_app()`: `comissao_app = round(valor_corrida * 0.10, 2)`.
 
-## 6. Tempo real
+## 6. Regras de acesso (RLS)
 
-Realtime ligado na tabela `entregas`.
-- Entregador escuta `INSERT` e `UPDATE` (pedidos novos e mudanças de status).
-- Loja escuta `UPDATE` das suas entregas.
+Ambas as tabelas com RLS ativo.
 
-## 7. Arquivos e donos
+`perfis`:
+- todo usuário autenticado lê seu próprio perfil (`auth.uid() = id`)
+- admin lê tudo
+- admin insere/atualiza qualquer perfil
+
+`entregas`:
+- admin lê tudo
+- loja lê as entregas com `loja_id = auth.uid()`
+- entregador lê as entregas com `entregador_id = auth.uid()`
+- loja insere suas próprias entregas (`loja_id = auth.uid()`)
+- loja cancela (`status = 'cancelada'`) apenas suas entregas `pendente`
+- entregador aceita/coleta/conclui apenas suas entregas (`entregador_id = auth.uid()`)
+- admin atualiza/deleta qualquer linha
+
+No frontend usar **somente a anon key**. A `service_role` nunca vai para o código.
+
+## 7. Tempo real
+
+Canal `entregas-rt` com `postgres_changes` na tabela `public.entregas`. Consumido pelo frontend via `escutarEntregas()`. Habilitar Realtime no dashboard do Supabase para a tabela `entregas`.
+
+## 8. Arquivos e donos
 
 Cada bot mexe **só nos seus arquivos**.
 
 | Arquivo | Dono | Conteúdo |
 |---|---|---|
-| `sql/01_schema.sql` | backend | tabelas e constraints |
-| `sql/02_rpc.sql` | backend | funções da seção 4 |
-| `sql/03_rls.sql` | backend | políticas da seção 5 |
-| `sql/04_seed.sql` | backend | dados de teste |
-| `index.html` | frontend | login e painel da loja |
-| `entregador.html` | app do entregador | tela do entregador |
-| `config.js` | frontend | `SUPABASE_URL` e `SUPABASE_ANON_KEY` (compartilhado) |
-| `notificacoes/` | notificações | integração com o Hermes/WhatsApp |
+| `supabase/migrations/001_initial_schema.sql` | backend | tabelas, RLS, trigger, RPCs, seed |
+| `index.html` | frontend | login, cadastro, painel loja/entregador/admin, tempo real |
 | `CONTRATO.md` | quem alterar registra no histórico | este arquivo |
+| `README.md` | documentação | instruções de deploy Supabase + GitHub Pages |
 
-## 8. Convenções
+## 9. Convenções
 
 - Idioma: nomes de tabelas, colunas, funções e status em português, `snake_case`, sem acento.
-- Datas em `timestamptz` (UTC no banco, exibir em America/Fortaleza).
-- Valores em reais, `numeric(10,2)`.
-- Telefones só números com DDD (ex.: `86999999999`).
+- Datas em `timestamptz` (UTC no banco).
+- Valores em reais, `numeric(12,2)`.
+- Telefones com DDD.
 
-## 9. Histórico de mudanças
+## 10. Histórico de mudanças
 
 | Data | Quem | Mudança |
 |---|---|---|
-| 2026-12-12 | criação | versão inicial |
+| 2026-12-12 | criação | versão inicial (baseada em `supabase/migrations/001_initial_schema.sql`) |

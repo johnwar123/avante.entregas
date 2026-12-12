@@ -5,7 +5,7 @@ Backend Supabase + frontend estático (GitHub Pages).
 ## Stack
 - Frontend: `index.html` (vanilla JS + Supabase client) — publicado no GitHub Pages
 - Backend: Supabase (PostgreSQL + Auth + Realtime + Edge Functions/RPC)
-- Repositório alvo: `johnwar123/avante-entregas`
+- Repositório alvo: `johnwar123/avante.entregas`
 
 ## Backend — migração Supabase
 
