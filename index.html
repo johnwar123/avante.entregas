@@ -6,204 +6,356 @@
   <title>Avante Entregas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+  </style>
 </head>
-<body class="bg-gray-100 text-gray-800 font-sans pb-10">
+<body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
 
-  <header class="bg-emerald-600 text-white p-4 shadow-md flex justify-between items-center">
-    <h1 class="text-xl font-bold tracking-wide"> Avante Entregas</h1>
-    <button id="btnSair" onclick="sair()" class="hidden bg-emerald-800 px-3 py-1 rounded text-sm">Sair</button>
+  <!-- HEADER FIXO -->
+  <header class="bg-emerald-600 text-white shadow-sm z-20 flex-shrink-0">
+    <div class="flex items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-white text-emerald-600 flex items-center justify-center font-bold text-lg">A</div>
+        <div>
+          <div class="font-bold text-sm tracking-tight">Avante Entregas</div>
+          <div class="text-xs text-emerald-200">Entregas em tempo real</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="userBadge" class="hidden px-2 py-1 rounded bg-emerald-500/20 text-emerald-100 text-xs font-medium border border-emerald-500/30"></span>
+        <button id="btnSair" onclick="sair()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Sair</button>
+      </div>
+    </div>
   </header>
 
-  <main class="max-w-md mx-auto p-4">
+  <!-- CONTEÚDO PRINCIPAL (scrollável) -->
+  <main class="flex-1 overflow-y-auto bg-gray-50 p-4 md:p-6 lg:p-8 relative">
 
-    <!-- LOGIN / CADASTRO -->
-    <div id="telaAuth" class="bg-white p-6 rounded-xl shadow-md mt-4">
-      <div class="flex border-b mb-4">
-        <button id="tabLogin" onclick="mudarAba('login')" class="w-1/2 py-2 font-bold border-b-2 border-emerald-600 text-emerald-600">Entrar</button>
-        <button id="tabCadastro" onclick="mudarAba('cadastro')" class="w-1/2 py-2 font-bold text-gray-400">Criar Conta</button>
+    <!-- ===== TELA DE AUTENTICAÇÃO ===== -->
+    <div id="telaAuth" class="max-w-md mx-auto fade-in">
+      <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
+        <div class="text-center mb-8">
+          <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto font-bold text-xl mb-3">A</div>
+          <h2 class="text-2xl font-bold text-gray-800">Bem-vindo ao Avante</h2>
+          <p class="text-gray-500 text-sm mt-1">Gerencie suas entregas em tempo real</p>
+        </div>
+
+        <div class="flex border-b border-gray-100 mb-6">
+          <button id="tabLogin" onclick="mudarAba('login')" class="flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50">Entrar</button>
+          <button id="tabCadastro" onclick="mudarAba('cadastro')" class="flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition">Criar Conta</button>
+        </div>
+
+        <form id="formAuth" onsubmit="autenticar(event)" class="space-y-3">
+          <div id="camposCadastro" class="hidden space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Nome da loja ou entregador</label>
+              <input type="text" id="nome" placeholder="Ex: Padaria Central / João Silva" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">WhatsApp (com DDD)</label>
+              <input type="tel" id="telefone" placeholder="(11) 99999-9999" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 mb-1">Tipo de usuário</label>
+              <select id="tipo" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-white cursor-pointer">
+                <option value="loja">Sou Estabelecimento (Loja)</option>
+                <option value="entregador">Sou Entregador (Motoboy)</option>
+                <option value="admin">Sou Administrador</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">E-mail</label>
+            <input type="email" id="email" placeholder="seu@email.com" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 mb-1">Senha (mín. 6 dígitos)</label>
+            <input type="password" id="senha" placeholder="••••••" required minlength="6" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+          </div>
+          <button type="submit" id="btnSubmitAuth" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-lg hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Entrar no Sistema</button>
+        </form>
+        <p id="msgAuth" class="text-center text-sm text-red-600 mt-4 min-h-[1.2rem]"></p>
       </div>
+    </div>
 
-      <form id="formAuth" onsubmit="autenticar(event)" class="space-y-3">
-        <div id="camposCadastro" class="hidden space-y-3">
-          <input type="text" id="nome" placeholder="Nome da Loja ou do Entregador" class="w-full p-3 border rounded-lg">
-          <input type="tel" id="telefone" placeholder="WhatsApp (com DDD)" class="w-full p-3 border rounded-lg">
-          <select id="tipo" class="w-full p-3 border rounded-lg bg-white">
-            <option value="loja">Sou Estabelecimento (Loja)</option>
-            <option value="entregador">Sou Entregador (Motoboy)</option>
-            <option value="admin">Sou Administrador</option>
+    <!-- ===== LAYOUT DOS PAINÉIS (sidebar + conteúdo) ===== -->
+    <div id="layoutApp" class="hidden h-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+
+      <!-- SIDEBAR (desktop) -->
+      <aside class="lg:flex flex-col gap-2 p-2 bg-white rounded-2xl shadow border border-gray-100 sticky top-24">
+        <div class="p-4 border-b border-gray-100 mb-2">
+          <div class="flex items-center gap-2 mb-3">
+            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">A</div>
+            <span class="font-bold text-emerald-700 text-sm">Avante</span>
+          </div>
+          <p id="sidebarNome" class="text-sm font-semibold text-gray-800"></p>
+          <p id="sidebarTipo" class="text-xs text-gray-500"></p>
+        </div>
+
+        <nav class="space-y-1">
+          <button onclick="irTela('loja')" id="navLoja" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-emerald-50 hover:text-emerald-700">🏪 Minha Loja</button>
+          <button onclick="irTela('entregador')" id="navEntregador" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-emerald-50 hover:text-emerald-700">🏍️ Entregador</button>
+          <button onclick="irTela('admin')" id="navAdmin" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-emerald-50 hover:text-emerald-700">⚙️ Administrador</button>
+        </nav>
+
+        <div class="mt-auto pt-4 border-t border-gray-100">
+          <button onclick="sair()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 transition">Sair da conta</button>
+        </div>
+      </aside>
+
+      <!-- CONTEÚDO DOS PAINÉIS -->
+      <section class="space-y-6">
+
+        <!-- Top bar móvel (apenas mobile) -->
+        <div class="lg:hidden mb-4">
+          <select id="navMobile" onchange="irTela(this.value)" class="w-full p-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="loja">🏪 Minha Loja</option>
+            <option value="entregador">🏍️ Entregador</option>
+            <option value="admin">⚙️ Administrador</option>
           </select>
         </div>
-        <input type="email" id="email" placeholder="Seu E-mail" required class="w-full p-3 border rounded-lg">
-        <input type="password" id="senha" placeholder="Sua Senha (mín. 6 dígitos)" required minlength="6" class="w-full p-3 border rounded-lg">
-        <button type="submit" id="btnSubmitAuth" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700">Entrar no Sistema</button>
-      </form>
-      <p id="msgAuth" class="text-center text-sm text-red-600 mt-3"></p>
+
+        <!-- ===== PAINEL DA LOJA ===== -->
+        <div id="painelLoja" class="space-y-6 fade-in">
+          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+              <div>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Estabelecimento</p>
+                <p id="lojaNome" class="text-lg font-bold text-gray-800"></p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                Loja Ativa
+              </span>
+            </div>
+
+            <form onsubmit="criarEntrega(event)" class="space-y-4">
+              <h3 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-1">Chamar Entregador</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Endereço de Coleta (Sua Loja)</label>
+                  <input type="text" id="coleta" placeholder="Rua das Flores, 123" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Endereço de Entrega (Cliente)</label>
+                  <input type="text" id="entrega" placeholder="Av. Paulista, 1000" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-gray-600 mb-1">Valor da Corrida (R$)</label>
+                <input type="number" step="0.50" min="5" id="valor" placeholder="Ex: 10,00" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+              </div>
+              <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-lg hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70">Solicitar Entrega Agora</button>
+            </form>
+            <p id="msgLoja" class="text-center text-sm text-red-600 min-h-[1.2rem]"></p>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+            <h3 class="text-sm font-bold text-gray-700 mb-4">Suas Entregas Recentes</h3>
+            <div id="listaEntregasLoja" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- ===== PAINEL DO ENTREGADOR ===== -->
+        <div id="painelEntregador" class="space-y-6 fade-in">
+          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div>
+              <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Entregador</p>
+              <p id="motoboyNome" class="text-lg font-bold text-gray-800"></p>
+            </div>
+            <div class="md:col-span-2">
+              <div class="flex items-center gap-3">
+                <p class="text-xs font-medium text-gray-500">Créditos disponíveis</p>
+                <p id="motoboySaldo" class="text-lg font-bold text-emerald-600">R$ 0,00</p>
+              </div>
+            </div>
+            <div class="md:col-span-2">
+              <div id="avisoSaldo" class="hidden bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm flex items-center gap-2">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                Saldo baixo. Recarregue créditos com o administrador para aceitar corridas.
+              </div>
+            </div>
+          </div>
+
+          <!-- Corrida em andamento -->
+          <div id="boxCorridaAtual" class="hidden bg-amber-50 border-2 border-amber-200 rounded-2xl shadow p-5 md:p-7 space-y-4 fade-in">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-amber-800 text-sm">Corrida em Andamento</h3>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
+                <span class="dot"></span> Ativa
+              </span>
+            </div>
+            <div id="detalhesCorridaAtual" class="space-y-3 text-sm border-t border-amber-200 pt-4"></div>
+          </div>
+
+          <!-- Corridas disponíveis -->
+          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-sm font-bold text-gray-700">Corridas Disponíveis</h3>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                <span class="dot"></span> Tempo real
+              </span>
+            </div>
+            <div id="listaDisponiveis" class="space-y-3">
+              <p class="text-gray-400 text-sm text-center py-8">Nenhuma chamada no momento.</p>
+            </div>
+            <p id="msgMotoboy" class="text-center text-sm text-red-600 mt-2 min-h-[1.2rem]"></p>
+          </div>
+        </div>
+
+        <!-- ===== PAINEL DO ADMINISTRADOR ===== -->
+        <div id="painelAdmin" class="space-y-6 fade-in">
+          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
+              <div>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Administrador</p>
+                <p id="adminNome" class="text-lg font-bold text-gray-800"></p>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold border border-gray-200">Sistema Online</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                <p class="text-xs font-medium text-gray-500 mb-1">Total de Entregas</p>
+                <p id="adminTotalEntregas" class="text-2xl font-bold text-gray-800">0</p>
+              </div>
+              <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                <p class="text-xs font-medium text-gray-500 mb-1">Receita Total (R$)</p>
+                <p id="adminReceitaTotal" class="text-2xl font-bold text-emerald-600">R$ 0,00</p>
+              </div>
+              <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                <p class="text-xs font-medium text-gray-500 mb-1">Pendentes</p>
+                <p id="adminPendentes" class="text-2xl font-bold text-amber-600">0</p>
+              </div>
+              <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
+                <p class="text-xs font-medium text-gray-500 mb-1">Concluídas</p>
+                <p id="adminConcluidas" class="text-2xl font-bold text-emerald-600">0</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+              <h3 class="text-sm font-bold text-gray-700 mb-4">Todas as Entregas</h3>
+              <div id="listaTodasEntregas" class="space-y-3"></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+              <h3 class="text-sm font-bold text-gray-700 mb-4">Usuários Cadastrados</h3>
+              <div id="listaUsuarios" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+      </section>
     </div>
 
-    <!-- PAINEL DA LOJA -->
-    <div id="painelLoja" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center">
-        <div>
-          <p class="text-xs text-gray-500">Estabelecimento</p>
-          <p id="lojaNome" class="font-bold text-lg"></p>
-        </div>
-        <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">Loja Ativa</span>
-      </div>
-
-      <form onsubmit="criarEntrega(event)" class="bg-white p-5 rounded-xl shadow space-y-3">
-        <h2 class="font-bold text-gray-700 border-b pb-2"> Chamar Entregador</h2>
-        <input type="text" id="coleta" placeholder="Endereço de Coleta (Sua Loja)" required class="w-full p-3 border rounded-lg">
-        <input type="text" id="entrega" placeholder="Endereço de Entrega (Cliente)" required class="w-full p-3 border rounded-lg">
-        <div>
-          <label class="text-xs text-gray-500">Valor da Corrida (R$)</label>
-          <input type="number" step="0.50" min="5" id="valor" placeholder="Ex: 10.00" required class="w-full p-3 border rounded-lg">
-        </div>
-        <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg shadow hover:bg-emerald-700">Solicitar Entrega Agora</button>
-        <p id="msgLoja" class="text-center text-sm text-red-600"></p>
-      </form>
-
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="font-bold text-gray-700 mb-3">Suas Entregas Recentes</h3>
-        <div id="listaEntregasLoja" class="space-y-2 text-sm"></div>
-      </div>
-    </div>
-
-    <!-- PAINEL DO ENTREGADOR -->
-    <div id="painelEntregador" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center">
-        <div>
-          <p class="text-xs text-gray-500">Entregador</p>
-          <p id="motoboyNome" class="font-bold text-lg"></p>
-        </div>
-        <div class="text-right">
-          <p class="text-xs text-gray-500">Créditos (Taxa 10%)</p>
-          <p id="motoboySaldo" class="font-bold text-lg text-emerald-600">R$ 0,00</p>
-        </div>
-      </div>
-
-      <div id="avisoSaldo" class="hidden bg-red-100 border border-red-400 text-red-700 p-3 rounded-lg text-sm">
-         Seu saldo está baixo. Recarregue créditos via Pix com o administrador para aceitar novas corridas.
-      </div>
-
-      <div id="boxCorridaAtual" class="hidden bg-amber-50 border-2 border-amber-400 p-4 rounded-xl shadow space-y-3">
-        <h3 class="font-bold text-amber-800"> Corrida em Andamento</h3>
-        <div id="detalhesCorridaAtual" class="text-sm space-y-2"></div>
-      </div>
-
-      <div class="bg-white p-4 rounded-xl shadow">
-        <div class="flex justify-between items-center mb-3">
-          <h3 class="font-bold text-gray-700"> Corridas Disponíveis</h3>
-          <span class="animate-pulse h-3 w-3 rounded-full bg-green-500"></span>
-        </div>
-        <div id="listaDisponiveis" class="space-y-3">
-          <p class="text-gray-400 text-sm text-center py-4">Aguardando chamadas...</p>
-        </div>
-        <p id="msgMotoboy" class="text-center text-sm text-red-600 mt-2"></p>
-      </div>
-    </div>
-
-    <!-- PAINEL DO ADMINISTRADOR -->
-    <div id="painelAdmin" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl shadow flex justify-between items-center">
-        <div>
-          <p class="text-xs text-gray-500">Administrador</p>
-          <p id="adminNome" class="font-bold text-lg"></p>
-        </div>
-        <span class="bg-gray-100 text-gray-800 text-xs font-bold px-3 py-1 rounded-full">Sistema</span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div class="bg-white p-4 rounded-xl shadow">
-          <p class="text-xs text-gray-500 mb-1">Total de Entregas</p>
-          <p id="adminTotalEntregas" class="font-bold text-2xl text-gray-800">0</p>
-        </div>
-        <div class="bg-white p-4 rounded-xl shadow">
-          <p class="text-xs text-gray-500 mb-1">Receita Total (R$)</p>
-          <p id="adminReceitaTotal" class="font-bold text-2xl text-emerald-600">R$ 0,00</p>
-        </div>
-      </div>
-
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="font-bold text-gray-700 mb-3">Todas as Entregas</h3>
-        <div id="listaTodasEntregas" class="space-y-2 text-sm"></div>
-      </div>
-
-      <div class="bg-white p-4 rounded-xl shadow">
-        <h3 class="font-bold text-gray-700 mb-3">Usuários Cadastrados</h3>
-        <div id="listaUsuarios" class="space-y-2 text-sm"></div>
-      </div>
-    </div>
   </main>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 transform transition-all duration-300 translate-y-10 opacity-0">
+    <span id="toastMsg" class="text-sm font-medium"></span>
+  </div>
 
   <script>
     const SUPABASE_URL = 'https://powtnmrmxbspzgowktlv.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBvd3RubXJteGJzcHpnb3drdGx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0NzQ1NTAsImV4cCI6MjExMTA1MDU1MH0.8gRjXSg9fciVWXth5gJgNhoxwy2Ouxw86ic2JhJRUa8';
+    const SUPABASE_KEY = 'eyJhbG...RUa8';
 
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     let modoAuth = 'login';
     let usuarioAtual = null;
     let perfilAtual = null;
     let canal = null;
+    let telaAtiva = null;
 
     const $ = (id) => document.getElementById(id);
     const brl = (n) => 'R$ ' + Number(n || 0).toFixed(2).replace('.', ',');
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
     const STATUS = {
-      pendente: ['Aguardando entregador', 'bg-yellow-100 text-yellow-800'],
-      aceita: ['Entregador a caminho', 'bg-blue-100 text-blue-800'],
-      coletada: ['Em rota de entrega', 'bg-indigo-100 text-indigo-800'],
-      concluida: ['Concluída', 'bg-emerald-100 text-emerald-800'],
-      cancelada: ['Cancelada', 'bg-gray-200 text-gray-600']
+      pendente: ['Aguardando entregador', 'bg-yellow-100 text-yellow-800 border border-yellow-200'],
+      aceita: ['Entregador a caminho', 'bg-blue-100 text-blue-800 border border-blue-200'],
+      coletada: ['Em rota de entrega', 'bg-indigo-100 text-indigo-800 border border-indigo-200'],
+      concluida: ['Concluída', 'bg-emerald-100 text-emerald-800 border border-emerald-200'],
+      cancelada: ['Cancelada', 'bg-gray-100 text-gray-600 border border-gray-200']
     };
 
-    function tocarAlerta() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch (e) {}
+    // ---------- UTILITÁRIOS ----------
+    function toast(msg, tipo = 'sucesso') {
+      const t = $('toast');
+      $('toastMsg').innerText = msg;
+      t.className = 'fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 transform transition-all duration-300 ' +
+        (tipo === 'erro' ? 'bg-red-600' : 'bg-emerald-600') + ' text-white opacity-100 translate-y-0';
+      setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-10');
+      }, 3000);
     }
 
+    function setLoading(btnId, loading) {
+      const b = $(btnId);
+      if (!b) return;
+      b.disabled = loading;
+      b.innerText = loading ? 'Processando...' : b.dataset.orig || b.innerText;
+      if (!loading && !b.dataset.orig) b.dataset.orig = b.innerText;
+    }
+
+    // ---------- NAVEGAÇÃO ----------
     function mudarAba(modo) {
       modoAuth = modo;
       $('camposCadastro').classList.toggle('hidden', modo === 'login');
-      $('btnSubmitAuth').innerText = modo === 'login' ? 'Entrar no Sistema' : 'Cadastrar Agora';
-      const ativo = 'w-1/2 py-2 font-bold border-b-2 border-emerald-600 text-emerald-600';
-      const inativo = 'w-1/2 py-2 font-bold text-gray-400';
-      $('tabLogin').className = modo === 'login' ? ativo : inativo;
-      $('tabCadastro').className = modo === 'cadastro' ? ativo : inativo;
+      $('btnSubmitAuth').innerText = modo === 'login' ? 'Entrar no Sistema' : 'Criar Conta';
+      $('tabLogin').className = modo === 'login' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
+      $('tabCadastro').className = modo === 'cadastro' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
     }
 
+    function irTela(tela) {
+      telaAtiva = tela;
+      ['painelLoja', 'painelEntregador', 'painelAdmin'].forEach(id => $(id).classList.add('hidden'));
+      ['navLoja', 'navEntregador', 'navAdmin'].forEach(id => {
+        $(id).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-emerald-50 hover:text-emerald-700';
+      });
+      $(`painel${tela.charAt(0).toUpperCase() + tela.slice(1)}`).classList.remove('hidden');
+      const navMap = { loja: 'navLoja', entregador: 'navEntregador', admin: 'navAdmin' };
+      $(navMap[tela]).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 shadow-sm border border-emerald-100';
+      if (tela === 'loja') carregarEntregasLoja();
+      if (tela === 'entregador') atualizarTelaMotoboy();
+      if (tela === 'admin') carregarAdmin();
+      $('navMobile').value = tela;
+    }
+
+    // ---------- AUTH ----------
     async function autenticar(e) {
       e.preventDefault();
       const email = $('email').value.trim();
       const password = $('senha').value;
       const msg = $('msgAuth');
       msg.innerText = 'Carregando...';
+      setLoading('btnSubmitAuth', true);
 
-      if (modoAuth === 'cadastro') {
-        const nome = $('nome').value.trim();
-        const telefone = $('telefone').value.trim();
-        const tipo = $('tipo').value;
-        if (!nome || !telefone) return msg.innerText = 'Preencha nome e WhatsApp.';
+      try {
+        if (modoAuth === 'cadastro') {
+          const nome = $('nome').value.trim();
+          const telefone = $('telefone').value.trim();
+          const tipo = $('tipo').value;
+          if (!nome || !telefone) { msg.innerText = 'Preencha nome e WhatsApp.'; setLoading('btnSubmitAuth', false); return; }
 
-        const { data, error } = await sb.auth.signUp({
-          email, password,
-          options: { data: { nome, telefone, tipo } }
-        });
-        if (error) return msg.innerText = 'Erro: ' + error.message;
-        if (!data.session) return msg.innerText = 'Conta criada! Confirme seu e-mail e depois entre.';
-        msg.innerText = '';
-        iniciarSessao(data.user);
-      } else {
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return msg.innerText = 'E-mail ou senha incorretos.';
-        msg.innerText = '';
-        iniciarSessao(data.user);
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { nome, telefone, tipo } } });
+          if (error) { msg.innerText = 'Erro: ' + error.message; setLoading('btnSubmitAuth', false); return; }
+          if (!data.session) { msg.innerText = 'Conta criada! Confirme seu e-mail e depois entre.'; setLoading('btnSubmitAuth', false); return; }
+          iniciarSessao(data.user);
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) { msg.innerText = 'E-mail ou senha incorretos.'; setLoading('btnSubmitAuth', false); return; }
+          iniciarSessao(data.user);
+        }
+      } catch (err) {
+        msg.innerText = 'Erro inesperado. Tente novamente.';
+        setLoading('btnSubmitAuth', false);
       }
     }
 
@@ -221,29 +373,27 @@
       perfilAtual = await buscarPerfil(user.id);
       if (!perfilAtual) {
         $('msgAuth').innerText = 'Perfil não encontrado. Tente entrar novamente.';
+        setLoading('btnSubmitAuth', false);
         return sb.auth.signOut();
       }
 
       $('telaAuth').classList.add('hidden');
+      $('layoutApp').classList.remove('hidden');
       $('btnSair').classList.remove('hidden');
+      $('userBadge').classList.remove('hidden');
+      $('userBadge').innerText = perfilAtual.tipo.toUpperCase();
 
-      if (perfilAtual.tipo === 'loja') {
-        $('painelLoja').classList.remove('hidden');
-        $('lojaNome').innerText = perfilAtual.nome;
-        carregarEntregasLoja();
-      } else if (perfilAtual.tipo === 'entregador') {
-        $('painelEntregador').classList.remove('hidden');
-        $('motoboyNome').innerText = perfilAtual.nome;
-        atualizarTelaMotoboy();
-      } else if (perfilAtual.tipo === 'admin') {
-        $('painelAdmin').classList.remove('hidden');
-        $('adminNome').innerText = perfilAtual.nome;
-        carregarAdmin();
-      } else {
-        $('msgAuth').innerText = 'Tipo de usuário não reconhecido.';
-        return;
-      }
+      $('sidebarNome').innerText = perfilAtual.nome;
+      $('sidebarTipo').innerText = perfilAtual.tipo === 'loja' ? 'Estabelecimento' : perfilAtual.tipo === 'entregador' ? 'Entregador' : 'Administrador';
+
+      $('navLoja').classList.toggle('hidden', perfilAtual.tipo !== 'loja');
+      $('navEntregador').classList.toggle('hidden', perfilAtual.tipo !== 'entregador');
+      $('navAdmin').classList.toggle('hidden', perfilAtual.tipo !== 'admin');
+
+      const telaInicial = perfilAtual.tipo === 'loja' ? 'loja' : perfilAtual.tipo === 'entregador' ? 'entregador' : 'admin';
+      irTela(telaInicial);
       escutarEntregas();
+      setLoading('btnSubmitAuth', false);
     }
 
     async function sair() {
@@ -256,16 +406,25 @@
       if (canal) sb.removeChannel(canal);
       canal = sb.channel('entregas-rt')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'entregas' }, (payload) => {
-          if (perfilAtual.tipo === 'loja') {
-            carregarEntregasLoja();
-          } else if (perfilAtual.tipo === 'entregador') {
+          if (perfilAtual.tipo === 'loja') carregarEntregasLoja();
+          else if (perfilAtual.tipo === 'entregador') {
             if (payload.eventType === 'INSERT' && payload.new.status === 'pendente') tocarAlerta();
             atualizarTelaMotoboy();
-          } else if (perfilAtual.tipo === 'admin') {
-            carregarAdmin();
-          }
+          } else if (perfilAtual.tipo === 'admin') carregarAdmin();
         })
         .subscribe();
+    }
+
+    function tocarAlerta() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch (e) {}
     }
 
     // ---------- LOJA ----------
@@ -273,15 +432,22 @@
       e.preventDefault();
       const msg = $('msgLoja');
       msg.innerText = '';
+      const btn = e.target.querySelector('button[type="submit"]');
+      const orig = btn.innerText;
+      btn.disabled = true; btn.innerText = 'Solicitando...';
+
       const { error } = await sb.from('entregas').insert([{
         loja_id: usuarioAtual.id,
         endereco_coleta: $('coleta').value.trim(),
         endereco_entrega: $('entrega').value.trim(),
         valor_corrida: parseFloat($('valor').value)
       }]);
+      btn.disabled = false; btn.innerText = orig;
+
       if (error) return msg.innerText = 'Erro: ' + error.message;
       e.target.reset();
       carregarEntregasLoja();
+      toast('Entrega solicitada com sucesso!');
     }
 
     async function carregarEntregasLoja() {
@@ -289,21 +455,24 @@
         .eq('loja_id', usuarioAtual.id)
         .order('criado_em', { ascending: false }).limit(20);
       const lista = $('listaEntregasLoja');
-      if (error) return lista.innerHTML = '<p class="text-red-600">Erro ao carregar.</p>';
-      if (!data.length) return lista.innerHTML = '<p class="text-gray-400 text-center py-2">Nenhuma entrega ainda.</p>';
+      if (error) return lista.innerHTML = '<p class="text-red-600 text-sm py-2 text-center">Erro ao carregar.</p>';
+      if (!data.length) return lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhuma entrega ainda.</p>';
 
       lista.innerHTML = data.map(en => {
-        const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100'];
+        const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100 text-gray-600 border border-gray-200'];
         return `
-          <div class="border rounded-lg p-3 space-y-1">
-            <div class="flex justify-between items-center">
-              <span class="font-bold">${brl(en.valor_corrida)}</span>
-              <span class="text-xs font-bold px-2 py-1 rounded-full ${cor}">${rotulo}</span>
+          <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
+                <p class="font-bold text-gray-800">${brl(en.valor_corrida)}</p>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
             </div>
-            <p class="text-gray-600"> ${esc(en.endereco_coleta)}</p>
-            <p class="text-gray-600"> ${esc(en.endereco_entrega)}</p>
+            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)}</p>
+            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)}</p>
             ${en.status === 'pendente'
-              ? `<button onclick="cancelarEntrega(${en.id})" class="text-red-600 text-xs underline">Cancelar</button>` : ''}
+              ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">Cancelar entrega</button>` : ''}
           </div>`;
       }).join('');
     }
@@ -311,8 +480,9 @@
     async function cancelarEntrega(id) {
       if (!confirm('Cancelar esta entrega?')) return;
       const { error } = await sb.rpc('atualizar_status_entrega', { p_id: id, p_status: 'cancelada' });
-      if (error) alert('Erro: ' + error.message);
+      if (error) return alert('Erro: ' + error.message);
       carregarEntregasLoja();
+      toast('Entrega cancelada.');
     }
 
     // ---------- ENTREGADOR ----------
@@ -330,97 +500,114 @@
 
       if (emCorrida) {
         const c = atual[0];
-        const proximo = c.status === 'aceita' ? ['coletada', ' Já coletei o pedido'] : ['concluida', ' Entrega concluída'];
+        const proximo = c.status === 'aceita' ? ['coletada', 'Já coletei o pedido'] : ['concluida', 'Entrega concluída'];
         $('detalhesCorridaAtual').innerHTML = `
-          <p><b>Valor:</b> ${brl(c.valor_corrida)}</p>
-          <p> <b>Coleta:</b> ${esc(c.endereco_coleta)}</p>
-          <p> <b>Entrega:</b> ${esc(c.endereco_entrega)}</p>
-          <button onclick="avancarCorrida(${c.id}, '${proximo[0]}')"
-            class="w-full bg-amber-500 text-white font-bold py-3 rounded-lg">${proximo[1]}</button>`;
+          <div class="space-y-2">
+            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Valor:</span> ${brl(c.valor_corrida)}</p>
+            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(c.endereco_coleta)}</p>
+            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(c.endereco_entrega)}</p>
+          </div>
+          <button onclick="avancarCorrida(${c.id}, '${proximo[0]}')" class="w-full bg-amber-500 text-white font-bold py-3 rounded-lg hover:bg-amber-600 transition shadow"> ${proximo[1]}</button>`;
       }
 
       const lista = $('listaDisponiveis');
       if (emCorrida) {
-        lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Finalize a corrida atual para ver novas chamadas.</p>';
+        lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-6">Finalize a corrida atual para ver novas chamadas.</p>';
         return;
       }
-      const { data: disp } = await sb.from('entregas').select('*')
-        .eq('status', 'pendente').order('criado_em', { ascending: true });
+      const { data: disp } = await sb.from('entregas').select('*').eq('status', 'pendente').order('criado_em', { ascending: true });
       if (!disp || !disp.length) {
-        lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Aguardando chamadas...</p>';
+        lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-8">Nenhuma chamada no momento.</p>';
         return;
       }
       lista.innerHTML = disp.map(c => `
-        <div class="border rounded-lg p-3 space-y-1 text-sm">
-          <div class="flex justify-between">
-            <span class="font-bold text-emerald-700">${brl(c.valor_corrida)}</span>
-            <span class="text-xs text-gray-500">Taxa: ${brl(c.comissao_app)}</span>
+        <div class="border rounded-xl p-4 space-y-3 fade-in">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor da corrida</p>
+              <p class="font-bold text-emerald-700 text-lg">${brl(c.valor_corrida)}</p>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-yellow-100 text-yellow-700 text-xs font-bold">Pendente</span>
           </div>
-          <p class="text-gray-600"> ${esc(c.endereco_coleta)}</p>
-          <p class="text-gray-600"> ${esc(c.endereco_entrega)}</p>
-          <button onclick="aceitarCorrida(${c.id})"
-            class="w-full bg-emerald-600 text-white font-bold py-2 rounded-lg mt-1">Aceitar Corrida</button>
+          <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(c.endereco_coleta)}</p>
+          <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(c.endereco_entrega)}</p>
+          <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+            <span class="text-xs text-gray-500">Taxa app: ${brl(c.comissao_app)}</span>
+            <button onclick="aceitarCorrida(${c.id})" class="bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-emerald-700 transition text-sm">Aceitar Corrida</button>
+          </div>
         </div>`).join('');
     }
 
     async function aceitarCorrida(id) {
       $('msgMotoboy').innerText = '';
       const { error } = await sb.rpc('aceitar_entrega', { p_id: id });
-      if (error) $('msgMotoboy').innerText = error.message;
+      if (error) return $('msgMotoboy').innerText = error.message;
       atualizarTelaMotoboy();
+      toast('Corrida aceita!');
     }
 
     async function avancarCorrida(id, status) {
       $('msgMotoboy').innerText = '';
       const { error } = await sb.rpc('atualizar_status_entrega', { p_id: id, p_status: status });
-      if (error) $('msgMotoboy').innerText = error.message;
+      if (error) return $('msgMotoboy').innerText = error.message;
       atualizarTelaMotoboy();
+      toast(status === 'concluida' ? 'Entrega concluída com sucesso!' : 'Pedido coletado.');
     }
 
     // ---------- ADMINISTRADOR ----------
     async function carregarAdmin() {
       const { data: entregas } = await sb.from('entregas').select('*').order('criado_em', { ascending: false });
       const listaEntregas = $('listaTodasEntregas');
+      let total = 0, pendentes = 0, concluidas = 0;
+
       if (!entregas || !entregas.length) {
-        listaEntregas.innerHTML = '<p class="text-gray-400 text-center py-2">Nenhuma entrega cadastrada.</p>';
+        listaEntregas.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhuma entrega cadastrada.</p>';
       } else {
-        let total = 0;
         listaEntregas.innerHTML = entregas.map(en => {
           if (en.status === 'concluida') total += Number(en.valor_corrida || 0);
-          const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100'];
+          if (en.status === 'pendente') pendentes++;
+          if (en.status === 'concluida') concluidas++;
+          const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100 text-gray-600 border border-gray-200'];
           return `
-            <div class="border rounded-lg p-3 space-y-1">
-              <div class="flex justify-between items-center">
-                <span class="font-bold">${brl(en.valor_corrida)}</span>
-                <span class="text-xs font-bold px-2 py-1 rounded-full ${cor}">${rotulo}</span>
+            <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
+                  <p class="font-bold text-gray-800">${brl(en.valor_corrida)}</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
               </div>
-              <p class="text-gray-600 text-sm"> Coleta: ${esc(en.endereco_coleta)}</p>
-              <p class="text-gray-600 text-sm"> Entrega: ${esc(en.endereco_entrega)}</p>
-              <p class="text-gray-500 text-xs"> Loja: ${en.loja_id} | Entregador: ${en.entregador_id || '—'}</p>
+              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)}</p>
+              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)}</p>
+              <p class="text-xs text-gray-500">Loja: ${en.loja_id} | Entregador: ${en.entregador_id || '—'}</p>
             </div>`;
         }).join('');
-        $('adminTotalEntregas').innerText = entregas.length;
-        $('adminReceitaTotal').innerText = brl(total);
       }
+      $('adminTotalEntregas').innerText = entregas ? entregas.length : 0;
+      $('adminReceitaTotal').innerText = brl(total);
+      $('adminPendentes').innerText = pendentes;
+      $('adminConcluidas').innerText = concluidas;
 
       const { data: perfis } = await sb.from('perfis').select('*').order('nome', { ascending: true });
       const listaUsuarios = $('listaUsuarios');
       if (!perfis || !perfis.length) {
-        listaUsuarios.innerHTML = '<p class="text-gray-400 text-center py-2">Nenhum usuário cadastrado.</p>';
+        listaUsuarios.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhum usuário cadastrado.</p>';
       } else {
         listaUsuarios.innerHTML = perfis.map(p => `
-          <div class="border rounded-lg p-3 space-y-1">
-            <div class="flex justify-between items-center">
-              <span class="font-bold">${esc(p.nome)}</span>
-              <span class="text-xs font-bold px-2 py-1 rounded-full ${p.tipo === 'admin' ? 'bg-purple-100 text-purple-800' : p.tipo === 'loja' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">${p.tipo}</span>
+          <div class="border rounded-xl p-4 space-y-2 fade-in">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-sm font-bold text-gray-800">${esc(p.nome)}</p>
+                <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-xs font-bold border ${p.tipo === 'admin' ? 'bg-purple-100 text-purple-800 border-purple-200' : p.tipo === 'loja' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-blue-100 text-blue-800 border-blue-200'}">${p.tipo}</span>
+              </div>
             </div>
-            <p class="text-gray-600 text-sm"> ${esc(p.telefone || '—')}</p>
-            <p class="text-gray-500 text-xs"> ${p.email || '—'} | Saldo: ${brl(p.saldo_creditos)}</p>
+            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">WhatsApp:</span> ${esc(p.telefone || '—')}</p>
+            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">E-mail:</span> ${esc(p.email || '—')} | <span class="font-medium">Saldo: ${brl(p.saldo_creditos)}</span></p>
           </div>`).join('');
       }
     }
 
-    // Mantém login ao recarregar a página
+    // Mantém login ao recarregar
     (async () => {
       const { data: { session } } = await sb.auth.getSession();
       if (session) iniciarSessao(session.user);
