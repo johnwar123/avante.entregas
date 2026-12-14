@@ -1,4 +1,4 @@
-const CACHE_NAME = "avante-entregas-v1";
+const CACHE_NAME = "avante-v2";
 const STATIC_URLS = [
   "/avante.entregas/",
   "/avante.entregas/index.html",
@@ -21,13 +21,19 @@ function shouldNeverCache(url) {
   return isSupabase(url) || isGoogleAuth(url);
 }
 
+function hasQueryOrHash(url) {
+  return url.search.length > 0 || url.hash.length > 0;
+}
+
 self.addEventListener("install", (event) => {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_URLS))
   );
 });
 
 self.addEventListener("activate", (event) => {
+  self.clients.claim();
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(
@@ -45,6 +51,9 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (event.request.mode === "navigate") {
+    if (hasQueryOrHash(url)) {
+      return;
+    }
     event.respondWith(
       fetch(event.request)
         .then((response) => {

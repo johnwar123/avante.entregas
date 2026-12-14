@@ -440,10 +440,38 @@
       const urlParams = new URLSearchParams(window.location.search);
       const error = urlParams.get('error');
       const errorDescription = urlParams.get('error_description');
+      const hasCode = urlParams.has('code');
+      const msg = $('msgAuth');
+
       if (error || errorDescription) {
-        $('msgAuth').innerText = 'Erro no login com Google: ' + (errorDescription || error);
+        msg.innerText = 'Erro no login com Google: ' + (errorDescription || error);
         window.history.replaceState({}, document.title, window.location.pathname);
         return;
+      }
+
+      if (hasCode) {
+        await new Promise((resolve) => {
+          let resolved = false;
+          const timer = setTimeout(() => {
+            if (!resolved) {
+              resolved = true;
+              msg.innerText = 'Sessão expirada. Entre novamente com o Google.';
+              resolve();
+            }
+          }, 8000);
+
+          const { data: { subscription } } = sb.auth.onAuthStateChange((event, session) => {
+            if (resolved) return;
+            if (event === 'SIGNED_IN' && session) {
+              resolved = true;
+              clearTimeout(timer);
+              resolve(session);
+            }
+          });
+        });
+      } else {
+        const { data: { session }, error: errSession } = await sb.auth.getSession();
+        if (errSession || !session || !session.user) return;
       }
 
       const { data: { session }, error: errSession } = await sb.auth.getSession();
