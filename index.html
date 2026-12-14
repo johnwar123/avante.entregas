@@ -14,6 +14,8 @@
     .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); animation: pulse 2s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
   </style>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#059669">
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
 
@@ -761,85 +763,18 @@
       }
     }
 
-    function mudarAba(modo) {
-      modoAuth = modo;
-      $('camposCadastro').classList.toggle('hidden', modo !== 'cadastro');
-      $('camposWhatsapp').classList.toggle('hidden', modo !== 'whatsapp');
-      $('camposEmailSenha').classList.toggle('hidden', modo === 'whatsapp');
-      $('btnSubmitAuth').innerText = modo === 'login' ? 'Entrar no Sistema' : modo === 'cadastro' ? 'Criar Conta' : 'Solicitar Código';
-      $('tabLogin').className = modo === 'login' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
-      $('tabCadastro').className = modo === 'cadastro' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
-      $('tabWhatsapp').className = modo === 'whatsapp' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
-    }
-
-    async function solicitarCodigoWhatsapp() {
-      const telefone = $('whatsappTelefone').value.trim();
-      const msg = $('msgAuth');
-      const btn = $('btnSolicitarCodigo');
-      if (!telefone) { msg.innerText = 'Informe o WhatsApp com DDD.'; return; }
-      msg.innerText = 'Solicitando código...';
-      setLoading('btnSolicitarCodigo', true);
-
-      try {
-        const resp = await fetch('https://powtnmrmxbspzgowktlv.supabase.co/functions/v1/login-whatsapp-request', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ telefone }),
-        });
-        const data = await resp.json();
-        if (!data.ok) { msg.innerText = 'Erro ao solicitar código. Tente novamente.'; setLoading('btnSolicitarCodigo', false); return; }
-        $('btnSolicitarCodigo').classList.add('hidden');
-        $('btnReenviarCodigo').classList.remove('hidden');
-        $('campoCodigoWhatsapp').classList.remove('hidden');
-        msg.innerText = data.mensagem || 'Se este número estiver cadastrado, você receberá um código por WhatsApp.';
-      } catch (e) {
-        msg.innerText = 'Erro inesperado. Tente novamente.';
-      } finally {
-        setLoading('btnSolicitarCodigo', false);
-      }
-    }
-
-    async function validarCodigoWhatsapp() {
-      const telefone = $('whatsappTelefone').value.trim();
-      const codigo = $('whatsappCodigo').value.trim();
-      const msg = $('msgAuth');
-      const btn = $('btnValidarCodigo');
-      if (!telefone || !codigo) { msg.innerText = 'Informe o WhatsApp e o código.'; return; }
-      if (!/^\d{6}$/.test(codigo)) { msg.innerText = 'O código deve ter 6 dígitos.'; return; }
-      msg.innerText = 'Validando código...';
-      setLoading('btnValidarCodigo', true);
-
-      try {
-        const resp = await fetch('https://powtnmrmxbspzgowktlv.supabase.co/functions/v1/login-whatsapp-verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ telefone, codigo }),
-        });
-        const data = await resp.json();
-        if (!data.valido) { msg.innerText = data.erro || 'Código inválido ou expirado.'; setLoading('btnValidarCodigo', false); return; }
-
-        // Restaura sessão com os tokens retornados pela Edge Function
-        const { error: errSet } = await sb.auth.setSession({
-          access_token: data.access_token,
-          refresh_token: data.refresh_token,
-        });
-        if (errSet) { msg.innerText = 'Erro ao criar sessão: ' + errSet.message; setLoading('btnValidarCodigo', false); return; }
-
-        const { data: { session } } = await sb.auth.getSession();
-        if (session) iniciarSessao(session.user);
-      } catch (e) {
-        msg.innerText = 'Erro inesperado. Tente novamente.';
-      } finally {
-        setLoading('btnValidarCodigo', false);
-      }
-    }
-
     // Mantém login ao recarregar
     (async () => {
       await tratarCallbackGoogle();
       const { data: { session } } = await sb.auth.getSession();
       if (session) iniciarSessao(session.user);
     })();
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js', { scope: '/avante.entregas/' })
+        .then(() => { /* service worker registrado */ })
+        .catch((err) => console.warn('SW registro falhou:', err));
+    }
   </script>
 </body>
 </html>
