@@ -545,8 +545,13 @@
 
     async function buscarPerfil(id) {
       for (let i = 0; i < 5; i++) {
-        const { data } = await sb.from('perfis').select('*').eq('id', id).maybeSingle();
-        if (data) return data;
+        try {
+          const { data, error } = await sb.from('perfis').select('*').eq('id', id).maybeSingle();
+          if (error) throw error;
+          if (data) return data;
+        } catch (err) {
+          // continua tentando
+        }
         await new Promise(r => setTimeout(r, 500));
       }
       return null;
@@ -620,65 +625,80 @@
       const orig = btn.innerText;
       btn.disabled = true; btn.innerText = 'Solicitando...';
 
-      const { error } = await sb.from('entregas').insert([{
-        loja_id: usuarioAtual.id,
-        endereco_coleta: $('coleta').value.trim(),
-        endereco_entrega: $('entrega').value.trim(),
-        valor_corrida: parseFloat($('valor').value)
-      }]);
-      btn.disabled = false; btn.innerText = orig;
-
-      if (error) return msg.innerText = 'Erro: ' + error.message;
-      e.target.reset();
-      carregarEntregasLoja();
-      toast('Entrega solicitada com sucesso!');
+      try {
+        const { error } = await sb.from('entregas').insert([{
+          loja_id: usuarioAtual.id,
+          endereco_coleta: $('coleta').value.trim(),
+          endereco_entrega: $('entrega').value.trim(),
+          valor_corrida: parseFloat($('valor').value)
+        }]);
+        if (error) throw error;
+        e.target.reset();
+        carregarEntregasLoja();
+        toast('Entrega solicitada com sucesso!');
+      } catch (err) {
+        msg.innerText = 'Erro: ' + err.message;
+      } finally {
+        btn.disabled = false; btn.innerText = orig;
+      }
     }
 
     async function carregarEntregasLoja() {
-      const { data, error } = await sb.from('entregas').select('*')
-        .eq('loja_id', usuarioAtual.id)
-        .order('criado_em', { ascending: false }).limit(20);
       const lista = $('listaEntregasLoja');
-      if (error) return lista.innerHTML = '<p class="text-red-600 text-sm py-2 text-center">Erro ao carregar.</p>';
-      if (!data.length) return lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhuma entrega ainda.</p>';
+      try {
+        const { data, error } = await sb.from('entregas').select('*')
+          .eq('loja_id', usuarioAtual.id)
+          .order('criado_em', { ascending: false }).limit(20);
+        if (error) throw error;
+        if (!data.length) return lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhuma entrega ainda.</p>';
 
-      lista.innerHTML = data.map(en => {
-        const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100 text-gray-600 border border-gray-200'];
-        return `
-          <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
-            <div class="flex justify-between items-start">
-              <div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
-                <p class="font-bold text-gray-800">${brl(en.valor_corrida)}</p>
+        lista.innerHTML = data.map(en => {
+          const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100 text-gray-600 border border-gray-200'];
+          return `
+            <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
+              <div class="flex justify-between items-start">
+                <div>
+                  <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
+                  <p class="font-bold text-gray-800">${brl(en.valor_corrida)}</p>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
               </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
-            </div>
-            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)}</p>
-            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)}</p>
-            ${en.status === 'pendente'
-              ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">Cancelar entrega</button>` : ''}
-          </div>`;
-      }).join('');
+              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)}</p>
+              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)}</p>
+              ${en.status === 'pendente'
+                ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">Cancelar entrega</button>` : ''}
+            </div>`;
+        }).join('');
+      } catch (err) {
+        lista.innerHTML = '<p class="text-red-600 text-sm py-2 text-center">Erro ao carregar.</p>';
+      }
     }
 
     async function cancelarEntrega(id) {
       if (!confirm('Cancelar esta entrega?')) return;
-      const { error } = await sb.rpc('atualizar_status_entrega', { p_id: id, p_status: 'cancelada' });
-      if (error) return alert('Erro: ' + error.message);
-      carregarEntregasLoja();
-      toast('Entrega cancelada.');
+      try {
+        const { error } = await sb.rpc('atualizar_status_entrega', { p_id: id, p_status: 'cancelada' });
+        if (error) throw error;
+        carregarEntregasLoja();
+        toast('Entrega cancelada.');
+      } catch (err) {
+        $('msgLoja').innerText = 'Erro: ' + err.message;
+      }
     }
 
     // ---------- ENTREGADOR ----------
     async function atualizarTelaMotoboy() {
-      const { data: p } = await sb.from('perfis').select('*').eq('id', usuarioAtual.id).single();
-      if (p) perfilAtual = p;
-      $('motoboySaldo').innerText = brl(perfilAtual.saldo_creditos);
-      $('avisoSaldo').classList.toggle('hidden', Number(perfilAtual.saldo_creditos) >= 1);
+      try {
+        const { data: p, error: errP } = await sb.from('perfis').select('*').eq('id', usuarioAtual.id).single();
+        if (errP) throw errP;
+        if (p) perfilAtual = p;
+        $('motoboySaldo').innerText = brl(perfilAtual.saldo_creditos);
+        $('avisoSaldo').classList.toggle('hidden', Number(perfilAtual.saldo_creditos) >= 1);
 
-      const { data: atual } = await sb.from('entregas').select('*')
+      const { data: atual, error: errAtual } = await sb.from('entregas').select('*')
         .eq('entregador_id', usuarioAtual.id).in('status', ['aceita', 'coletada'])
         .order('criado_em', { ascending: false }).limit(1);
+        if (errAtual) throw errAtual;
       const emCorrida = atual && atual.length > 0;
       $('boxCorridaAtual').classList.toggle('hidden', !emCorrida);
 
@@ -699,7 +719,8 @@
         lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-6">Finalize a corrida atual para ver novas chamadas.</p>';
         return;
       }
-      const { data: disp } = await sb.from('entregas').select('*').eq('status', 'pendente').order('criado_em', { ascending: true });
+      const { data: disp, error: errDisp } = await sb.from('entregas').select('*').eq('status', 'pendente').order('criado_em', { ascending: true });
+        if (errDisp) throw errDisp;
       if (!disp || !disp.length) {
         lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-8">Nenhuma chamada no momento.</p>';
         return;
@@ -717,32 +738,45 @@
           <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(c.endereco_entrega)}</p>
           <div class="flex items-center justify-between pt-2 border-t border-gray-100">
             <span class="text-xs text-gray-500">Taxa app: ${brl(c.comissao_app)}</span>
-            <button onclick="aceitarCorrida(${c.id})" class="bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-emerald-700 transition text-sm">Aceitar Corrida</button>
+            <button onclick="aceitarCorrida(${c.id})" ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'disabled' : ''} class="bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-emerald-700 transition text-sm ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'opacity-50 cursor-not-allowed' : ''}" title="${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'Saldo insuficiente para aceitar esta corrida' : ''}">Aceitar Corrida</button>
           </div>
         </div>`).join('');
+      } catch (err) {
+        $('msgMotoboy').innerText = 'Erro: ' + err.message;
+      }
     }
 
     async function aceitarCorrida(id) {
       $('msgMotoboy').innerText = '';
-      const { error } = await sb.rpc('aceitar_entrega', { p_id: id });
-      if (error) return $('msgMotoboy').innerText = error.message;
-      atualizarTelaMotoboy();
-      toast('Corrida aceita!');
+      try {
+        const { error } = await sb.rpc('aceitar_entrega', { p_id: id });
+        if (error) throw error;
+        atualizarTelaMotoboy();
+        toast('Corrida aceita!');
+      } catch (err) {
+        $('msgMotoboy').innerText = 'Erro: ' + err.message;
+      }
     }
 
     async function avancarCorrida(id, status) {
       $('msgMotoboy').innerText = '';
-      const { error } = await sb.rpc('atualizar_status_entrega', { p_id: id, p_status: status });
-      if (error) return $('msgMotoboy').innerText = error.message;
-      atualizarTelaMotoboy();
-      toast(status === 'concluida' ? 'Entrega concluída com sucesso!' : 'Pedido coletado.');
+      try {
+        const { error } = await sb.rpc('atualizar_status_entrega', { p_id: id, p_status: status });
+        if (error) throw error;
+        atualizarTelaMotoboy();
+        toast(status === 'concluida' ? 'Entrega concluída com sucesso!' : 'Pedido coletado.');
+      } catch (err) {
+        $('msgMotoboy').innerText = 'Erro: ' + err.message;
+      }
     }
 
     // ---------- ADMINISTRADOR ----------
     async function carregarAdmin() {
-      const { data: entregas } = await sb.from('entregas').select('*').order('criado_em', { ascending: false });
-      const listaEntregas = $('listaTodasEntregas');
-      let total = 0, pendentes = 0, concluidas = 0;
+      try {
+        const { data: entregas, error: errEntregas } = await sb.from('entregas').select('*').order('criado_em', { ascending: false });
+        if (errEntregas) throw errEntregas;
+        const listaEntregas = $('listaTodasEntregas');
+        let total = 0, pendentes = 0, concluidas = 0;
 
       if (!entregas || !entregas.length) {
         listaEntregas.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhuma entrega cadastrada.</p>';
@@ -772,7 +806,8 @@
       $('adminPendentes').innerText = pendentes;
       $('adminConcluidas').innerText = concluidas;
 
-      const { data: perfis } = await sb.from('perfis').select('*').order('nome', { ascending: true });
+      const { data: perfis, error: errPerfis } = await sb.from('perfis').select('*').order('nome', { ascending: true });
+        if (errPerfis) throw errPerfis;
       const listaUsuarios = $('listaUsuarios');
       if (!perfis || !perfis.length) {
         listaUsuarios.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhum usuário cadastrado.</p>';
@@ -787,9 +822,12 @@
             </div>
             <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">WhatsApp:</span> ${esc(p.telefone || '—')}</p>
             <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">E-mail:</span> ${esc(p.email || '—')} | <span class="font-medium">Saldo: ${brl(p.saldo_creditos)}</span></p>
-          </div>`).join('');
-      }
-    }
+          </div>`).join('');  
+          }
+          } catch (err) {
+          $('msgMotoboy').innerText = 'Erro: ' + err.message;
+          }
+          }
 
     // Mantém login ao recarregar
     (async () => {
