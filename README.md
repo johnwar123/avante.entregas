@@ -1,53 +1,44 @@
 # Avante Entregas
 
-Backend Supabase + frontend estático (GitHub Pages).
+App de entregas em tempo real para lojas com entregadores próprios. Tem três perfis: loja, entregador e administrador. Funciona no navegador e pode ser instalado no celular ou no computador (PWA).
 
-## Stack
-- Frontend: `index.html` (vanilla JS + Supabase client) — publicado no GitHub Pages
-- Backend: Supabase (PostgreSQL + Auth + Realtime + Edge Functions/RPC)
-- Repositório alvo: `johnwar123/avante.entregas`
+- Site: https://johnwar123.github.io/avante.entregas/
+- Repositório: https://github.com/johnwar123/avante.entregas
 
-## Backend — migração Supabase
+## Como funciona
 
-Aplicar no SQL Editor do projeto Supabase vinculado:
+1. A loja cria uma entrega (endereço de coleta, endereço de entrega e valor da corrida).
+2. O entregador vê as entregas pendentes em tempo real e aceita uma. Ao aceitar, o app debita a comissão (10% do valor da corrida) do saldo de créditos dele.
+3. O entregador marca como coletada e depois como concluída.
+4. A loja pode cancelar enquanto a entrega estiver pendente.
 
-```
-supabase/migrations/001_initial_schema.sql
-```
+O valor da corrida é combinado direto entre loja e entregador. O app só controla a comissão, paga com créditos pré-pagos. Entregador novo começa com 10 créditos, e a recarga é feita pelo administrador.
 
-O que a migração cria:
-- Tabelas `perfis` e `entregas` com os campos esperados pelo frontend
-- Índices em `entregas(loja_id)`, `entregas(entregador_id)`, `entregas(status)`, `entregas(criado_em)`
-- RLS com políticas por tipo (`admin`, `loja`, `entregador`)
-- Função trigger `calc_comissao_app()` — comissão = 10% de `valor_corrida` em `entregas.comissao_app` no `INSERT`
-- RPC `aceitar_entrega(p_id)` — valida pendente, entregador sem corrida em andamento, débita comissão do saldo
-- RPC `atualizar_status_entrega(p_id, p_status)` — transições `pendente→cancelada` (loja), `aceita→coletada` e `coletada→concluida` (entregador), admin libera qualquer transição; ao concluir repassa comissão ao entregador
-- Seed: admin, loja, entregador (usuários Auth + perfis + 2 entregas de exemplo)
+## Tecnologia
 
-### Credenciais de seed (alterar em produção)
-| Tipo | Email | Senha | Saldo inicial |
-|------|-------|-------|---------------|
-| admin | admin@avanteentregas.com | admin123 | 0 |
-| loja | loja@avanteentregas.com | loja123 | R$ 1.000,00 |
-| entregador | entregador@avanteentregas.com | moto123 | R$ 50,00 |
+- Frontend: `index.html` (JavaScript puro, Tailwind e o cliente do Supabase), publicado no GitHub Pages.
+- Backend: Supabase (PostgreSQL, Auth, Realtime e funções SQL).
+- Login: Google e e-mail com senha.
+- PWA: `manifest.json`, `sw.js` e `icons/`.
 
-## Frontend — variáveis de ambiente
+## Como montar do zero
 
-O `index.html` usa o cliente Supabase. Defina as variáveis no deploy do GitHub Pages (ou diretamente no HTML para teste local):
+1. **Supabase:** crie um projeto, abra o SQL Editor e rode `supabase/migrations/001_initial_schema.sql`.
+2. **Login com Google:** no Google Cloud, crie um ID de cliente OAuth do tipo Web, com a origem `https://johnwar123.github.io` e o redirecionamento `https://SEU_PROJETO.supabase.co/auth/v1/callback`. No Supabase, ative o provedor Google em Authentication, com o Client ID e o secret.
+3. **URLs:** em Authentication, URL Configuration, coloque `https://johnwar123.github.io/avante.entregas/` em Site URL e em Redirect URLs.
+4. **Chaves do site:** no `index.html`, troque a URL do projeto e a chave pública (anon ou publishable) pelas do seu projeto.
+5. **GitHub Pages:** em Settings, Pages, escolha a branch `main` e a pasta raiz.
+6. **Administrador:** entre uma vez pelo app, complete o cadastro e rode no SQL Editor `update public.perfis set tipo = 'admin' where nome = 'SEU_NOME';`
 
-```
-SUPABASE_URL=https://<seu-projeto>.supabase.co
-SUPABASE_ANON_KEY=<anon-public-key>
-```
+Se o projeto já está no ar, rode apenas `supabase/migrations/002_correcoes_producao.sql`.
 
-## Realtime
+## Segurança
 
-Canal `entregas-rt` com `postgres_changes` na tabela `public.entregas` — já consumido pelo frontend (`escutarEntregas()`). Habilitar Realtime no dashboard do Supabase para a tabela `entregas`.
+- O repositório é público. Nunca coloque senhas, tokens, a chave `service_role` nem o secret do Google nele.
+- A chave pública (anon) pode ficar no `index.html`, porque a proteção vem das regras de acesso (RLS) do banco.
+- Status das entregas e saldos só mudam pelas funções do banco, nunca por atualização direta.
+- Contas de teste devem usar senhas próprias e ser apagadas antes de abrir o app ao público.
 
-## Próximos passos
+## Documentação
 
-1. Criar projeto no Supabase, aplicar `supabase/migrations/001_initial_schema.sql` no SQL Editor.
-2. Copiar `SUPABASE_URL` e `SUPABASE_ANON_KEY` para o frontend (GitHub Pages ou diretamente no `index.html`).
-3. Habilitar Realtime na tabela `entregas` e RLS já está ativo pela migração.
-4. Publicar no GitHub Pages (Settings → Pages → branch `main`, pasta `/` ou `docs/` conforme desejar).
-5. Testar fluxos: login admin/loja/entregador, criar entrega, aceitar corrida, coletar, concluir, cancelar.
+`CONTRATO.md` descreve tabelas, status, funções e regras de acesso.
