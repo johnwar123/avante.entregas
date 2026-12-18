@@ -31,6 +31,7 @@
       </div>
       <div class="flex items-center gap-3">
         <span id="userBadge" class="hidden px-2 py-1 rounded bg-emerald-500/20 text-emerald-100 text-xs font-medium border border-emerald-500/30"></span>
+        <button id="btnPerfil" onclick="abrirPerfil()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Meu perfil</button>
         <button id="btnSair" onclick="sair()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Sair</button>
       </div>
     </div>
@@ -143,7 +144,33 @@
     </div>
   </div>
 
-<!-- ===== LAYOUT DOS PAINÉIS (sidebar + conteúdo) ===== -->
+  <!-- ===== MODAL DE PERFIL ===== -->
+  <div id="modalPerfil" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-md mx-4 p-6 fade-in">
+      <div class="text-center mb-6">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto font-bold text-lg mb-3">A</div>
+        <h3 class="text-lg font-bold text-gray-800">Meu perfil</h3>
+        <p class="text-gray-500 text-sm mt-1">Atualize seus dados cadastrais</p>
+      </div>
+      <form id="formPerfil" onsubmit="salvarPerfil(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Nome da loja</label>
+          <input type="text" id="perfilNome" placeholder="Nome da loja ou entregador" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">WhatsApp (com DDD)</label>
+          <input type="tel" id="perfilTelefone" placeholder="(11) 99999-9999" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+        </div>
+        <div class="flex gap-3">
+          <button type="button" onclick="fecharPerfil()" class="flex-1 py-3 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition">Cancelar</button>
+          <button type="submit" id="btnSalvarPerfil" class="flex-1 py-3 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Salvar alterações</button>
+        </div>
+        <p id="msgPerfil" class="text-center text-sm text-red-600 min-h-[1.2rem]"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== LAYOUT DOS PAINÉIS (sidebar + conteúdo) ===== -->
     <div id="layoutApp" class="hidden h-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
 
       <!-- SIDEBAR (desktop) -->
@@ -645,6 +672,7 @@
       $('telaAuth').classList.add('hidden');
       $('layoutApp').classList.remove('hidden');
       $('btnSair').classList.remove('hidden');
+      $('btnPerfil').classList.remove('hidden');
       $('userBadge').classList.remove('hidden');
       $('userBadge').innerText = perfilAtual.tipo.toUpperCase();
 
@@ -664,6 +692,56 @@
     async function sair() {
       await sb.auth.signOut();
       location.reload();
+    }
+
+    // ---------- MEU PERFIL ----------
+
+    async function abrirPerfil() {
+      const msg = $('msgPerfil');
+      msg.innerText = '';
+      if (!perfilAtual) { msg.innerText = 'Perfil não carregado.'; return; }
+      $('perfilNome').value = esc(perfilAtual.nome || '');
+      $('perfilTelefone').value = esc(perfilAtual.telefone || '');
+      $('modalPerfil').classList.remove('hidden');
+      $('btnSalvarPerfil').disabled = false;
+      $('btnSalvarPerfil').innerText = 'Salvar alterações';
+    }
+
+    function fecharPerfil() {
+      $('modalPerfil').classList.add('hidden');
+      $('msgPerfil').innerText = '';
+    }
+
+    async function salvarPerfil(e) {
+      e.preventDefault();
+      const msg = $('msgPerfil');
+      const btn = $('btnSalvarPerfil');
+      const nome = $('perfilNome').value.trim();
+      const telefone = $('perfilTelefone').value.trim();
+      msg.innerText = '';
+      if (!nome || !telefone) { msg.innerText = 'Preencha nome e WhatsApp.'; return; }
+      btn.disabled = true;
+      btn.innerText = 'Salvando...';
+      try {
+        const { error } = await sb.rpc('atualizar_perfil', { p_nome: nome, p_telefone: telefone });
+        if (error) throw error;
+        if (perfilAtual) {
+          perfilAtual.nome = nome;
+          perfilAtual.telefone = telefone;
+          $('sidebarNome').innerText = esc(perfilAtual.nome);
+        }
+        fecharPerfil();
+        toast('Perfil atualizado');
+      } catch (err) {
+        const mensagem = err.message || '';
+        if (err.code === '23505' || /unique|já cadastrado|already exists/i.test(mensagem)) {
+          msg.innerText = 'Este WhatsApp já está cadastrado.';
+        } else {
+          msg.innerText = 'Erro: ' + esc(mensagem);
+        }
+        btn.disabled = false;
+        btn.innerText = 'Salvar alterações';
+      }
     }
 
     // ---------- TEMPO REAL ----------
