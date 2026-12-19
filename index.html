@@ -761,12 +761,29 @@
     function tocarAlerta() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
+        const agora = ctx.currentTime;
+
+        const osc1 = ctx.createOscillator();
+        const ganho1 = ctx.createGain();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(880, agora);
+        osc1.connect(ganho1);
+        ganho1.connect(ctx.destination);
+        ganho1.gain.setValueAtTime(0.12, agora);
+        ganho1.gain.exponentialRampToValueAtTime(0.001, agora + 0.14);
+        osc1.start(agora);
+        osc1.stop(agora + 0.14);
+
+        const osc2 = ctx.createOscillator();
+        const ganho2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(1046, agora + 0.15);
+        osc2.connect(ganho2);
+        ganho2.connect(ctx.destination);
+        ganho2.gain.setValueAtTime(0.12, agora + 0.15);
+        ganho2.gain.exponentialRampToValueAtTime(0.001, agora + 0.30);
+        osc2.start(agora + 0.15);
+        osc2.stop(agora + 0.30);
       } catch (e) {}
     }
 
