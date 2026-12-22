@@ -14,13 +14,66 @@
     .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); animation: pulse 2s infinite; }
     @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
   </style>
+
+  <style>
+    :root {
+      --av-primary:#0F2C59;
+      --av-primary-hover:#0B2245;
+      --av-accent:#FF6B00;
+      --av-accent-hover:#E55A00;
+      --av-success:#10B981;
+      --av-success-hover:#0D9A6B;
+      --av-bg-light:#F8F9FA;
+      --av-card:#FFFFFF;
+      --av-bg-night:#0B132B;
+      --av-text-night:#F8FAFC;
+      --av-text:#111827;
+      --av-text-muted:#6B7280;
+      --av-border:#E5E7EB;
+      --av-error:#DC2626;
+      --av-radius:0.875rem;
+      --av-shadow:0 10px 25px -5px rgba(15,44,89,0.08),0 4px 6px -2px rgba(15,44,89,0.04);
+    }
+    [data-theme="night"] {
+      --av-card:var(--av-bg-night);
+      --av-border:#1F2A44;
+      --av-text:var(--av-text-night);
+      --av-text-muted:#9FB0C8;
+      --av-bg-light:#121B33;
+    }
+    .av-card{background:var(--av-card);border:1px solid var(--av-border);border-radius:var(--av-radius);box-shadow:var(--av-shadow)}
+    .av-title{color:var(--av-primary)}
+    .av-muted{color:var(--av-text-muted)}
+    .av-app-icon{background:var(--av-primary)!important;color:#fff}
+    .av-tabs{border-color:var(--av-border)}
+    .av-tab{color:var(--av-text-muted)}
+    .av-tab--active{color:var(--av-primary);border-bottom-color:var(--av-primary);background:rgba(15,44,89,0.06)}
+    .av-field label{color:var(--av-text-muted);font-size:0.75rem;font-weight:500}
+    .av-input{background:var(--av-bg-light);border:1px solid var(--av-border);color:var(--av-text);border-radius:0.625rem;padding:0.75rem 1rem;width:100%;outline:none;font:inherit}
+    .av-input:focus{border-color:var(--av-accent);box-shadow:0 0 0 2px rgba(255,107,0,0.2)}
+    .av-link{color:var(--av-accent);font-size:0.75rem;text-decoration:underline}
+    .av-btn{background:var(--av-card);border:1px solid var(--av-border);color:var(--av-text);border-radius:0.625rem;padding:0.875rem 1rem;width:100%;font-weight:700;cursor:pointer;outline:none;font:inherit}
+    .av-btn:hover{background:var(--av-bg-light)}
+    .av-btn--cta{background:var(--av-accent);border:none;color:#fff;border-radius:0.625rem;padding:0.875rem 1rem;width:100%;font-weight:700;cursor:pointer;outline:none;font:inherit;box-shadow:0 4px 0 rgba(229,90,0,0.35)}
+    .av-btn--cta:hover{background:var(--av-accent-hover)}
+    .av-error{color:var(--av-error)}
+    .av-section-title{font-size:0.75rem;font-weight:700;color:var(--av-primary);text-transform:uppercase;letter-spacing:0.05em}
+    .av-badge{display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 0.875rem;border-radius:9999px;font-size:0.75rem;font-weight:700;border:1px solid}
+    .av-badge--active{background:rgba(16,185,129,0.1);color:var(--av-success);border-color:rgba(16,185,129,0.2)}
+    .av-dot{background:var(--av-success)}
+    [data-theme="night"] .av-input{background:var(--av-bg-light);border-color:var(--av-border);color:var(--av-text)}
+    [data-theme="night"] .av-btn{background:var(--av-bg-light);border-color:var(--av-border);color:var(--av-text)}
+    [data-theme="night"] .av-btn:hover{background:rgba(255,255,255,0.06)}
+    [data-theme="night"] .av-tab--active{background:rgba(255,107,0,0.10)}
+    [data-theme="night"] .av-badge--active{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3)}
+  </style>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#059669">
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
 
   <!-- HEADER FIXO -->
-  <header class="bg-emerald-600 text-white shadow-sm z-20 flex-shrink-0">
+  <header class="bg-[var(--av-primary)] text-white shadow-sm z-20 flex-shrink-0">
     <div class="flex items-center justify-between px-4 py-3">
       <div class="flex items-center gap-3">
         <div class="w-8 h-8 rounded-lg bg-white text-emerald-600 flex items-center justify-center font-bold text-lg">A</div>
@@ -31,8 +84,8 @@
       </div>
       <div class="flex items-center gap-3">
         <span id="userBadge" class="hidden px-2 py-1 rounded bg-emerald-500/20 text-emerald-100 text-xs font-medium border border-emerald-500/30"></span>
-        <button id="btnPerfil" onclick="abrirPerfil()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Meu perfil</button>
-        <button id="btnSair" onclick="sair()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Sair</button>
+        <button id="btnPerfil" onclick="abrirPerfil()" class="hidden bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Meu perfil</button>
+        <button id="btnSair" onclick="sair()" class="hidden bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Sair</button>
       </div>
     </div>
   </header>
@@ -42,31 +95,31 @@
 
     <!-- ===== TELA DE AUTENTICAÇÃO ===== -->
     <div id="telaAuth" class="max-w-md mx-auto fade-in">
-      <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
+      <div class="av-card p-6 md:p-8">
         <div class="text-center mb-8">
-          <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto font-bold text-xl mb-3">A</div>
-          <h2 class="text-2xl font-bold text-gray-800">Bem-vindo ao Avante</h2>
-          <p class="text-gray-500 text-sm mt-1">Gerencie suas entregas em tempo real</p>
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto font-bold text-xl mb-3 av-app-icon">A</div>
+          <h2 class="av-title text-2xl font-bold">Bem-vindo ao Avante</h2>
+          <p class="av-muted text-sm mt-1">Gerencie suas entregas em tempo real</p>
         </div>
 
-        <div class="flex border-b border-gray-100 mb-6">
-          <button id="tabLogin" onclick="mudarAba('login')" class="flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50">Entrar</button>
-          <button id="tabCadastro" onclick="mudarAba('cadastro')" class="flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition">Criar Conta</button>
+        <div class="flex border-b mb-6 av-tabs">
+          <button id="tabLogin" onclick="mudarAba('login')" class="av-tab av-tab--active flex-1 py-3 text-sm font-semibold">Entrar</button>
+          <button id="tabCadastro" onclick="mudarAba('cadastro')" class="av-tab flex-1 py-3 text-sm font-semibold">Criar Conta</button>
         </div>
 
-        <form id="formAuth" onsubmit="autenticar(event)" class="space-y-3">
+        <form id="formAuth" onsubmit="autenticar(event)" class="space-y-3 av-form">
           <div id="camposCadastro" class="hidden space-y-3">
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Nome da loja ou entregador</label>
-              <input type="text" id="nome" placeholder="Ex: Padaria Central / João Silva" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+            <div class="av-field">
+              <label class="block mb-1">Nome da loja ou entregador</label>
+              <input type="text" id="nome" placeholder="Ex: Padaria Central / João Silva" required class="av-input" />
             </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">WhatsApp (com DDD)</label>
-              <input type="tel" id="telefone" placeholder="(11) 99999-9999" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+            <div class="av-field">
+              <label class="block mb-1">WhatsApp (com DDD)</label>
+              <input type="tel" id="telefone" placeholder="(11) 99999-9999" required class="av-input" />
             </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Tipo de usuário</label>
-              <select id="tipo" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-white cursor-pointer">
+            <div class="av-field">
+              <label class="block mb-1">Tipo de usuário</label>
+              <select id="tipo" required class="av-input cursor-pointer">
                 <option value="loja">Sou Estabelecimento (Loja)</option>
                 <option value="entregador">Sou Entregador (Motoboy)</option>
                 <option value="admin">Sou Administrador</option>
@@ -74,98 +127,98 @@
             </div>
           </div>
           <div id="camposEmailSenha" class="space-y-3">
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">E-mail</label>
-              <input type="email" id="email" placeholder="seu@email.com" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+            <div class="av-field">
+              <label class="block mb-1">E-mail</label>
+              <input type="email" id="email" placeholder="seu@email.com" required class="av-input" />
             </div>
-            <div>
-              <label class="block text-xs font-medium text-gray-600 mb-1">Senha (mín. 6 dígitos)</label>
-              <input type="password" id="senha" placeholder="••••••" required minlength="6" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+            <div class="av-field">
+              <label class="block mb-1">Senha (mín. 6 dígitos)</label>
+              <input type="password" id="senha" placeholder="••••••" required minlength="6" class="av-input" />
             </div>
-            <a href="#" onclick="esqueciMinhaSenha(event)" class="text-xs text-emerald-600 hover:text-emerald-800 underline self-end mb-2">Esqueci minha senha</a>
+            <a href="#" onclick="esqueciMinhaSenha(event)" class="av-link self-end mb-2">Esqueci minha senha</a>
           </div>
-          <button type="button" id="btnGoogle" onclick="loginComGoogle()" class="mt-3 w-full bg-white text-gray-700 font-bold py-3.5 rounded-lg border border-gray-300 hover:bg-gray-50 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+          <button type="button" id="btnGoogle" onclick="loginComGoogle()" class="mt-3 w-full av-btn flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
             <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07h2.66c1.04 2.05 3.07 3.46 5.5 3.46 1.16 0 2.23-.22 3.23-.6v2.83c-1.73.4-3.63.6-5.62.6-3.53 0-6.47-2.45-7.12-5.75H2.18v2.84C2.18 16.11 4.31 18.37 7.16 18.37c1.03 0 1.99-.27 2.88-.78v-2.03c-.84-.38-1.42-1.13-1.72-2.16z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.57 2.77c.87-2.6 3.3-4.46 6.25-4.46z"/></svg>
             Entrar com Google
           </button>
-          <button type="submit" id="btnSubmitAuth" class="mt-3 w-full bg-emerald-600 text-white font-bold py-3.5 rounded-lg hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Entrar no Sistema</button>
+          <button type="submit" id="btnSubmitAuth" class="mt-3 w-full av-btn--cta disabled:opacity-70 disabled:cursor-not-allowed">Entrar no Sistema</button>
         </form>
-        <p id="msgAuth" class="text-center text-sm text-red-600 mt-4 min-h-[1.2rem]"></p>
+        <p id="msgAuth" class="av-error text-center text-sm mt-4 min-h-[1.2rem]"></p>
       </div>
     </div>
 
     <!-- ===== TELA DE COMPLETAR CADASTRO (Google) ===== -->
     <div id="telaCompletarCadastro" class="hidden max-w-md mx-auto fade-in">
-      <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
+      <div class="av-card p-6 md:p-8">
         <div class="text-center mb-8">
-          <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto font-bold text-xl mb-3">A</div>
-          <h2 class="text-2xl font-bold text-gray-800">Complete seu cadastro</h2>
-          <p class="text-gray-500 text-sm mt-1">Informe seus dados para continuar</p>
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto font-bold text-xl mb-3 av-app-icon">A</div>
+          <h2 class="av-title text-2xl font-bold">Complete seu cadastro</h2>
+          <p class="av-muted text-sm mt-1">Informe seus dados para continuar</p>
         </div>
 
-        <form id="formCompletarCadastro" onsubmit="completarCadastro(event)" class="space-y-3">
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Nome</label>
-            <input type="text" id="cadNome" placeholder="Seu nome ou nome da loja" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+        <form id="formCompletarCadastro" onsubmit="completarCadastro(event)" class="space-y-3 av-form">
+          <div class="av-field">
+            <label class="block mb-1">Nome</label>
+            <input type="text" id="cadNome" placeholder="Seu nome ou nome da loja" required class="av-input" />
           </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">WhatsApp (com DDD)</label>
-            <input type="tel" id="cadTelefone" placeholder="(11) 99999-9999" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+          <div class="av-field">
+            <label class="block mb-1">WhatsApp (com DDD)</label>
+            <input type="tel" id="cadTelefone" placeholder="(11) 99999-9999" required class="av-input" />
           </div>
-          <div>
-            <label class="block text-xs font-medium text-gray-600 mb-1">Tipo de usuário</label>
-            <select id="cadTipo" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-white cursor-pointer">
+          <div class="av-field">
+            <label class="block mb-1">Tipo de usuário</label>
+            <select id="cadTipo" required class="av-input cursor-pointer">
               <option value="loja">Sou Estabelecimento (Loja)</option>
               <option value="entregador">Sou Entregador (Motoboy)</option>
             </select>
           </div>
-          <button type="submit" id="btnCompletarCadastro" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-lg hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Criar Perfil e Entrar</button>
+          <button type="submit" id="btnCompletarCadastro" class="w-full av-btn--cta disabled:opacity-70 disabled:cursor-not-allowed">Criar Perfil e Entrar</button>
         </form>
-        <p id="msgCompletarCadastro" class="text-center text-sm text-red-600 mt-4 min-h-[1.2rem]"></p>
+        <p id="msgCompletarCadastro" class="av-error text-center text-sm mt-4 min-h-[1.2rem]"></p>
     </div>
   </div>
 
   <!-- ===== TELA DE NOVA SENHA (recuperação) ===== -->
   <div id="telaNovaSenha" class="hidden max-w-md mx-auto fade-in">
-    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 md:p-8">
+    <div class="av-card p-6 md:p-8">
       <div class="text-center mb-8">
-        <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto font-bold text-xl mb-3">A</div>
-        <h2 class="text-2xl font-bold text-gray-800">Nova senha</h2>
-        <p class="text-gray-500 text-sm mt-1">Crie uma nova senha para sua conta</p>
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto font-bold text-xl mb-3 av-app-icon">A</div>
+        <h2 class="av-title text-2xl font-bold">Nova senha</h2>
+        <p class="av-muted text-sm mt-1">Crie uma nova senha para sua conta</p>
       </div>
-      <form id="formNovaSenha" onsubmit="redefinirSenha(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Nova senha (mín. 8 caracteres)</label>
-          <input type="password" id="novaSenha" placeholder="••••••••" required minlength="8" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+      <form id="formNovaSenha" onsubmit="redefinirSenha(event)" class="space-y-3 av-form">
+        <div class="av-field">
+          <label class="block mb-1">Nova senha (mín. 8 caracteres)</label>
+          <input type="password" id="novaSenha" placeholder="••••••••" required minlength="8" class="av-input" />
         </div>
-        <button type="submit" id="btnRedefinirSenha" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-lg hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Criar senha e entrar</button>
+        <button type="submit" id="btnRedefinirSenha" class="w-full av-btn--cta disabled:opacity-70 disabled:cursor-not-allowed">Criar senha e entrar</button>
       </form>
-      <p id="msgNovaSenha" class="text-center text-sm text-red-600 mt-4 min-h-[1.2rem]"></p>
+      <p id="msgNovaSenha" class="av-error text-center text-sm mt-4 min-h-[1.2rem]"></p>
     </div>
   </div>
 
   <!-- ===== MODAL DE PERFIL ===== -->
   <div id="modalPerfil" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 w-full max-w-md mx-4 p-6 fade-in">
+    <div class="av-card rounded-2xl shadow-xl border border-gray-100 w-full max-w-md mx-4 p-6 fade-in">
       <div class="text-center mb-6">
-        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center mx-auto font-bold text-lg mb-3">A</div>
-        <h3 class="text-lg font-bold text-gray-800">Meu perfil</h3>
-        <p class="text-gray-500 text-sm mt-1">Atualize seus dados cadastrais</p>
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center mx-auto font-bold text-lg mb-3 av-app-icon">A</div>
+        <h3 class="av-title text-lg font-bold">Meu perfil</h3>
+        <p class="av-muted text-sm mt-1">Atualize seus dados cadastrais</p>
       </div>
-      <form id="formPerfil" onsubmit="salvarPerfil(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">Nome da loja</label>
-          <input type="text" id="perfilNome" placeholder="Nome da loja ou entregador" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+      <form id="formPerfil" onsubmit="salvarPerfil(event)" class="space-y-4 av-form">
+        <div class="av-field">
+          <label class="block mb-1">Nome da loja</label>
+          <input type="text" id="perfilNome" placeholder="Nome da loja ou entregador" required class="av-input" />
         </div>
-        <div>
-          <label class="block text-xs font-medium text-gray-600 mb-1">WhatsApp (com DDD)</label>
-          <input type="tel" id="perfilTelefone" placeholder="(11) 99999-9999" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+        <div class="av-field">
+          <label class="block mb-1">WhatsApp (com DDD)</label>
+          <input type="tel" id="perfilTelefone" placeholder="(11) 99999-9999" required class="av-input" />
         </div>
         <div class="flex gap-3">
-          <button type="button" onclick="fecharPerfil()" class="flex-1 py-3 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 transition">Cancelar</button>
-          <button type="submit" id="btnSalvarPerfil" class="flex-1 py-3 bg-emerald-600 text-white font-bold rounded-lg hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70 disabled:cursor-not-allowed">Salvar alterações</button>
+          <button type="button" onclick="fecharPerfil()" class="flex-1 py-3 av-btn border">Cancelar</button>
+          <button type="submit" id="btnSalvarPerfil" class="flex-1 py-3 av-btn--cta disabled:opacity-70 disabled:cursor-not-allowed">Salvar alterações</button>
         </div>
-        <p id="msgPerfil" class="text-center text-sm text-red-600 min-h-[1.2rem]"></p>
+        <p id="msgPerfil" class="av-error text-center text-sm min-h-[1.2rem]"></p>
       </form>
     </div>
   </div>
@@ -177,7 +230,7 @@
       <aside class="lg:flex flex-col gap-2 p-2 bg-white rounded-2xl shadow border border-gray-100 sticky top-24">
         <div class="p-4 border-b border-gray-100 mb-2">
           <div class="flex items-center gap-2 mb-3">
-            <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold">A</div>
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center font-bold av-app-icon">A</div>
             <span class="font-bold text-emerald-700 text-sm">Avante</span>
           </div>
           <p id="sidebarNome" class="text-sm font-semibold text-gray-800"></p>
@@ -209,70 +262,70 @@
 
         <!-- ===== PAINEL DA LOJA ===== -->
         <div id="painelLoja" class="space-y-6 fade-in">
-          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+          <div class="av-card p-5 md:p-7">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
               <div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Estabelecimento</p>
-                <p id="lojaNome" class="text-lg font-bold text-gray-800"></p>
+                <p class="av-section-title">Estabelecimento</p>
+                <p id="lojaNome" class="av-title text-lg font-bold"></p>
               </div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold border border-emerald-200">
-                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+              <span class="av-badge av-badge--active">
+                <span class="w-1.5 h-1.5 rounded-full av-dot"></span>
                 Loja Ativa
               </span>
             </div>
 
-            <form onsubmit="criarEntrega(event)" class="space-y-4">
-              <h3 class="text-sm font-bold text-gray-700 border-b border-gray-100 pb-2 mb-1">Chamar Entregador</h3>
+            <form onsubmit="criarEntrega(event)" class="space-y-4 av-form">
+              <h3 class="av-section-title text-sm border-b border-border pb-2 mb-1">Chamar Entregador</h3>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-medium text-gray-600 mb-1">Endereço de Coleta (Sua Loja)</label>
-                  <input type="text" id="coleta" placeholder="Rua das Flores, 123" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+                <div class="av-field">
+                  <label class="block mb-1">Endereço de Coleta (Sua Loja)</label>
+                  <input type="text" id="coleta" placeholder="Rua das Flores, 123" required class="av-input" />
                 </div>
-                <div>
-                  <label class="block text-xs font-medium text-gray-600 mb-1">Endereço de Entrega (Cliente)</label>
-                  <input type="text" id="entrega" placeholder="Av. Paulista, 1000" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+                <div class="av-field">
+                  <label class="block mb-1">Endereço de Entrega (Cliente)</label>
+                  <input type="text" id="entrega" placeholder="Av. Paulista, 1000" required class="av-input" />
                 </div>
               </div>
-              <div>
-                <label class="block text-xs font-medium text-gray-600 mb-1">Valor da Corrida (R$)</label>
-                <input type="number" step="0.50" min="5" id="valor" placeholder="Ex: 10,00" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition bg-gray-50">
+              <div class="av-field">
+                <label class="block mb-1">Valor da Corrida (R$)</label>
+                <input type="number" step="0.50" min="5" id="valor" placeholder="Ex: 10,00" required class="av-input" />
               </div>
-              <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-3.5 rounded-lg hover:bg-emerald-700 focus:ring-2 focus:ring-emerald-400 focus:outline-none transition shadow-md disabled:opacity-70">Solicitar Entrega Agora</button>
+              <button type="submit" class="w-full av-btn--cta">Solicitar Entrega Agora</button>
             </form>
-            <p id="msgLoja" class="text-center text-sm text-red-600 min-h-[1.2rem]"></p>
+            <p id="msgLoja" class="av-error text-center text-sm min-h-[1.2rem]"></p>
           </div>
 
-          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
-            <h3 class="text-sm font-bold text-gray-700 mb-4">Suas Entregas Recentes</h3>
+          <div class="av-card p-5 md:p-7">
+            <h3 class="av-section-title text-sm mb-4">Suas Entregas Recentes</h3>
             <div id="listaEntregasLoja" class="space-y-3"></div>
           </div>
         </div>
 
         <!-- ===== PAINEL DO ENTREGADOR ===== -->
         <div id="painelEntregador" class="space-y-6 fade-in">
-          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+          <div class="av-card p-5 md:p-7 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div>
-              <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Entregador</p>
-              <p id="motoboyNome" class="text-lg font-bold text-gray-800"></p>
+              <p class="av-section-title">Entregador</p>
+              <p id="motoboyNome" class="av-title text-lg font-bold"></p>
             </div>
             <div class="md:col-span-2">
               <div class="flex items-center gap-3">
-                <p class="text-xs font-medium text-gray-500">Créditos disponíveis</p>
-                <p id="motoboySaldo" class="text-lg font-bold text-emerald-600">R$ 0,00</p>
+                <p class="av-muted text-xs font-medium uppercase tracking-wider">Créditos disponíveis</p>
+                <p id="motoboySaldo" class="av-title text-lg font-bold text-emerald-600">R$ 0,00</p>
               </div>
             </div>
             <div class="md:col-span-2">
-              <div id="avisoSaldo" class="hidden bg-red-50 border border-red-200 text-red-700 p-3 rounded-xl text-sm flex items-center gap-2">
+              <div id="avisoSaldo" class="hidden av-card bg-red-50 border border-red-200 p-3 rounded-lg text-sm flex items-center gap-2">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                Saldo baixo. Recarregue créditos com o administrador para aceitar corridas.
+                <span class="font-medium text-red-800">Saldo baixo</span>. Recarregue créditos com o administrador para aceitar corridas.
               </div>
             </div>
           </div>
 
           <!-- Corrida em andamento -->
-          <div id="boxCorridaAtual" class="hidden bg-amber-50 border-2 border-amber-200 rounded-2xl shadow p-5 md:p-7 space-y-4 fade-in">
+          <div id="boxCorridaAtual" class="hidden av-card p-5 md:p-7 space-y-4 fade-in border-amber-200 bg-amber-50">
             <div class="flex items-center justify-between">
-              <h3 class="font-bold text-amber-800 text-sm">Corrida em Andamento</h3>
+              <h3 class="av-title text-sm font-bold">Corrida em Andamento</h3>
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
                 <span class="dot"></span> Ativa
               </span>
@@ -281,9 +334,9 @@
           </div>
 
           <!-- Corridas disponíveis -->
-          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+          <div class="av-card p-5 md:p-7">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-sm font-bold text-gray-700">Corridas Disponíveis</h3>
+              <h3 class="av-title text-sm font-bold">Corridas Disponíveis</h3>
               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
                 <span class="dot"></span> Tempo real
               </span>
@@ -291,48 +344,51 @@
             <div id="listaDisponiveis" class="space-y-3">
               <p class="text-gray-400 text-sm text-center py-8">Nenhuma chamada no momento.</p>
             </div>
-            <p id="msgMotoboy" class="text-center text-sm text-red-600 mt-2 min-h-[1.2rem]"></p>
+            <p id="msgMotoboy" class="av-error text-center text-sm mt-2 min-h-[1.2rem]"></p>
           </div>
         </div>
 
         <!-- ===== PAINEL DO ADMINISTRADOR ===== -->
         <div id="painelAdmin" class="space-y-6 fade-in">
-          <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
+          <div class="av-card p-5 md:p-7">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5">
               <div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Administrador</p>
-                <p id="adminNome" class="text-lg font-bold text-gray-800"></p>
+                <p class="av-section-title">Administrador</p>
+                <p id="adminNome" class="av-title text-lg font-bold"></p>
               </div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 text-xs font-bold border border-gray-200">Sistema Online</span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+                Sistema Online
+              </span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
-                <p class="text-xs font-medium text-gray-500 mb-1">Total de Entregas</p>
-                <p id="adminTotalEntregas" class="text-2xl font-bold text-gray-800">0</p>
+              <div class="av-card p-4 rounded-xl">
+                <p class="av-section-title text-xs">Total de Entregas</p>
+                <p id="adminTotalEntregas" class="av-title text-2xl font-bold">0</p>
               </div>
-              <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
-                <p class="text-xs font-medium text-gray-500 mb-1">Receita Total (R$)</p>
-                <p id="adminReceitaTotal" class="text-2xl font-bold text-emerald-600">R$ 0,00</p>
+              <div class="av-card p-4 rounded-xl">
+                <p class="av-section-title text-xs">Receita Total (R$)</p>
+                <p id="adminReceitaTotal" class="av-title text-2xl font-bold text-emerald-600">R$ 0,00</p>
               </div>
-              <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
-                <p class="text-xs font-medium text-gray-500 mb-1">Pendentes</p>
-                <p id="adminPendentes" class="text-2xl font-bold text-amber-600">0</p>
+              <div class="av-card p-4 rounded-xl">
+                <p class="av-section-title text-xs">Pendentes</p>
+                <p id="adminPendentes" class="av-title text-2xl font-bold text-amber-600">0</p>
               </div>
-              <div class="bg-white p-4 rounded-xl shadow border border-gray-100">
-                <p class="text-xs font-medium text-gray-500 mb-1">Concluídas</p>
-                <p id="adminConcluidas" class="text-2xl font-bold text-emerald-600">0</p>
+              <div class="av-card p-4 rounded-xl">
+                <p class="av-section-title text-xs">Concluídas</p>
+                <p id="adminConcluidas" class="av-title text-2xl font-bold text-emerald-600">0</p>
               </div>
             </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
-              <h3 class="text-sm font-bold text-gray-700 mb-4">Todas as Entregas</h3>
+            <div class="av-card p-5 md:p-7">
+              <h3 class="av-section-title text-sm mb-4">Todas as Entregas</h3>
               <div id="listaTodasEntregas" class="space-y-3"></div>
             </div>
-            <div class="bg-white rounded-2xl shadow border border-gray-100 p-5 md:p-7">
-              <h3 class="text-sm font-bold text-gray-700 mb-4">Usuários Cadastrados</h3>
+            <div class="av-card p-5 md:p-7">
+              <h3 class="av-section-title text-sm mb-4">Usuários Cadastrados</h3>
               <div id="listaUsuarios" class="space-y-3"></div>
             </div>
           </div>
@@ -381,7 +437,7 @@
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     const STATUS = {
-      pendente: ['Aguardando entregador', 'bg-yellow-100 text-yellow-800 border border-yellow-200'],
+      pendente: ['Aguardando entregador', 'bg-amber-100 text-amber-800 border border-amber-200'],
       aceita: ['Entregador a caminho', 'bg-blue-100 text-blue-800 border border-blue-200'],
       coletada: ['Em rota de entrega', 'bg-indigo-100 text-indigo-800 border border-indigo-200'],
       concluida: ['Concluída', 'bg-emerald-100 text-emerald-800 border border-emerald-200'],
@@ -393,7 +449,7 @@
       const t = $('toast');
       $('toastMsg').innerText = msg;
       t.className = 'fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 transform transition-all duration-300 ' +
-        (tipo === 'erro' ? 'bg-red-600' : 'bg-emerald-600') + ' text-white opacity-100 translate-y-0';
+        (tipo === 'erro' ? 'bg-red-600' : 'bg-[var(--av-accent)]') + ' text-white opacity-100 translate-y-0';
       setTimeout(() => {
         t.classList.add('opacity-0', 'translate-y-10');
       }, 3000);
@@ -882,7 +938,7 @@
             <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(c.endereco_coleta)}</p>
             <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(c.endereco_entrega)}</p>
           </div>
-          <button onclick="avancarCorrida(${c.id}, '${proximo[0]}')" class="w-full bg-amber-500 text-white font-bold py-3 rounded-lg hover:bg-amber-600 transition shadow"> ${proximo[1]}</button>`;
+          <button onclick="avancarCorrida(${c.id}, '${proximo[0]}')" class="w-full bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white font-bold py-3 rounded-lg transition shadow"> ${proximo[1]}</button>`;
       }
 
       const lista = $('listaDisponiveis');
@@ -903,13 +959,13 @@
               <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor da corrida</p>
               <p class="font-bold text-emerald-700 text-lg">${brl(c.valor_corrida)}</p>
             </div>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-yellow-100 text-yellow-700 text-xs font-bold">Pendente</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-bold">Pendente</span>
           </div>
           <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(c.endereco_coleta)}</p>
           <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(c.endereco_entrega)}</p>
           <div class="flex items-center justify-between pt-2 border-t border-gray-100">
             <span class="text-xs text-gray-500">Taxa app: ${brl(c.comissao_app)}</span>
-            <button onclick="aceitarCorrida(${c.id})" ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'disabled' : ''} class="bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-emerald-700 transition text-sm ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'opacity-50 cursor-not-allowed' : ''}" title="${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'Saldo insuficiente para aceitar esta corrida' : ''}">Aceitar Corrida</button>
+            <button onclick="aceitarCorrida(${c.id})" ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'disabled' : ''} class="bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white font-bold py-2 px-4 rounded-lg transition text-sm ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'opacity-50 cursor-not-allowed' : ''}" title="${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'Saldo insuficiente para aceitar esta corrida' : ''}">Aceitar Corrida</button>
           </div>
         </div>`).join('');
       } catch (err) {
