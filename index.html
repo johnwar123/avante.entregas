@@ -417,12 +417,16 @@
     });
 
     // ---------- RECUPERAÇÃO DE SENHA ----------
-    sb.auth.onAuthStateChange((event, session) => {
+    sb.auth.onAuthStateChange(async (event, session) => {
       if (event === 'PASSWORD_RECOVERY' && session) {
         $('telaAuth').classList.add('hidden');
         $('telaCompletarCadastro').classList.add('hidden');
         $('telaNovaSenha').classList.remove('hidden');
         $('msgNovaSenha').innerText = '';
+        return;
+      }
+      if (['SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_DELETED'].includes(event)) {
+        limparSessaoExpirada();
       }
     });
 
@@ -443,6 +447,29 @@
       concluida: ['Concluída', 'bg-emerald-100 text-emerald-800 border border-emerald-200'],
       cancelada: ['Cancelada', 'bg-gray-100 text-gray-600 border border-gray-200']
     };
+
+    // ---------- VALIDAÇÃO DE SESSÃO ----------
+
+    async function limparSessaoExpirada() {
+      try {
+        const { data: { user }, error } = await sb.auth.getUser();
+        if (error || !user) {
+          await sb.auth.signOut({ scope: 'local' });
+          Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+          usuarioAtual = null;
+          perfilAtual = null;
+          $('telaAuth').classList.remove('hidden');
+          $('layoutApp').classList.add('hidden');
+          $('telaCompletarCadastro').classList.add('hidden');
+          $('telaNovaSenha').classList.add('hidden');
+          location.reload();
+        }
+      } catch (e) {
+        await sb.auth.signOut({ scope: 'local' });
+        Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+        location.reload();
+      }
+    }
 
     // ---------- AVALIAÇÃO ----------
     let selecaoEstrela = {};
@@ -695,16 +722,25 @@
       btn.disabled = true; btn.innerText = 'Criando...';
 
       try {
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) {
-          msg.innerText = 'Sessão expirada, entre de novo com Google';
+        // Valida sessão no servidor antes de prosseguir
+        const { data: { user }, error: authError } = await sb.auth.getUser();
+        if (authError || !user) {
+          await sb.auth.signOut({ scope: 'local' });
+          Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+          msg.innerText = 'Sessão expirada. Faça login novamente.';
           btn.disabled = false; btn.innerText = 'Criar Perfil e Entrar';
+          window.location.reload();
           return;
         }
 
         // Cria perfil para o usuário Google pendente via RPC
         const usuario = usuarioGooglePendente;
-        if (!usuario) { msg.innerText = 'Sessão Google expirada. Tente entrar novamente.'; btn.disabled = false; btn.innerText = 'Criar Perfil e Entrar'; return; }
+        if (!usuario) {
+          await sb.auth.signOut({ scope: 'local' });
+          Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+          window.location.reload();
+          return;
+        }
 
         const { error } = await sb.rpc('completar_perfil', {
           p_nome: nome,
@@ -713,8 +749,13 @@
         });
 
         if (error) {
-          if (error.code === '23505' || /unique|já cadastrado|already exists/i.test(error.message)) {
-            msg.innerText = 'Este WhatsApp já está cadastrado. Use outro número.';
+          if (error.code === '23503' || error.code === '23505' || /unique|já cadastrado|already exists|foreign key/i.test(error.message)) {
+            msg.innerText = 'Este WhatsApp já está cadastrado ou sessão inválida. Use outro número.';
+          } else if (error.message && /invalid|expired|session/i.test(error.message)) {
+            await sb.auth.signOut({ scope: 'local' });
+            Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+            window.location.reload();
+            return;
           } else {
             msg.innerText = 'Erro: ' + error.message;
           }
@@ -725,8 +766,9 @@
         usuarioGooglePendente = null;
         iniciarSessao(usuario);
       } catch (err) {
-        msg.innerText = 'Erro inesperado. Tente novamente.';
-        btn.disabled = false; btn.innerText = 'Criar Perfil e Entrar';
+        await sb.auth.signOut({ scope: 'local' });
+        Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+        window.location.reload();
       }
     }
 
@@ -1123,8 +1165,15 @@
     // Mantém login ao recarregar
     (async () => {
       await tratarCallbackGoogle();
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) iniciarSessao(session.user);
+      const { data: { user }, error } = await sb.auth.getUser();
+      if (error || !user) {
+        await sb.auth.signOut({ scope: 'local' });
+        Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+        $('telaAuth').classList.remove('hidden');
+        $('layoutApp').classList.add('hidden');
+        return;
+      }
+      iniciarSessao(user);
     })();
 
     if ('serviceWorker' in navigator) {
