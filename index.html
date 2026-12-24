@@ -444,6 +444,34 @@
       cancelada: ['Cancelada', 'bg-gray-100 text-gray-600 border border-gray-200']
     };
 
+    // ---------- AVALIAÇÃO ----------
+    let selecaoEstrela = {};
+    function selecionarEstrela(quem, id, val) {
+      selecaoEstrela[`${quem}${id}`] = val;
+      const c = $(`stars${quem}${id}`);
+      if (!c) return;
+      c.querySelectorAll('.star').forEach(s => {
+        const v = parseInt(s.dataset.val);
+        s.classList.toggle('text-yellow-400', v <= val);
+        s.classList.toggle('text-gray-300', v > val);
+      });
+    }
+
+    async function salvarAvaliacao(id, quem) {
+      const nota = selecaoEstrela[`${quem}${id}`];
+      const comentario = $(`comentario${quem}${id}`)?.value.trim() || '';
+      if (!nota) { toast('Selecione uma nota de 1 a 5'); return; }
+      try {
+        const { error } = await sb.rpc('avaliar_entrega', { p_id: id, p_nota: nota, p_comentario: comentario, p_quem: quem });
+        if (error) throw error;
+        toast('Avaliação enviada');
+        carregarEntregasLoja();
+        atualizarTelaMotoboy();
+      } catch (err) {
+        toast('Erro: ' + err.message, 'erro');
+      }
+    }
+
     // ---------- UTILITÁRIOS ----------
     function toast(msg, tipo = 'sucesso') {
       const t = $('toast');
@@ -909,6 +937,15 @@
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entregador:</span> ${esc(nomeEntregador)}</p>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)} ${en.horario_coleta ? `(${fmtHora(en.horario_coleta)})` : ''}</p>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)} ${en.horario_entrega ? `(${fmtHora(en.horario_entrega)})` : ''}</p>
+              ${en.status === 'concluida'
+                ? `<div class="mt-3 pt-3 border-t border-gray-100">
+                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Avalie esta entrega</p>
+                    <div id="starsloja${en.id}" class="flex gap-1 text-gray-300 text-xl cursor-pointer" role="radiogroup" aria-label="Avaliar entregador">
+                      ${[5,4,3,2,1].map(v => `<span class="star" data-val="${v}" onclick="selecionarEstrela('loja', ${en.id}, ${v})" role="radio" aria-label="${v} estrelas">★</span>`).join('')}
+                    </div>
+                    <textarea id="comentarioloja${en.id}" rows="1" placeholder="Comentário (opcional)" class="w-full mt-1 av-input text-sm"></textarea>
+                    <button onclick="salvarAvaliacao(${en.id}, 'loja')" class="w-full mt-2 py-2 av-btn--cta text-xs">Enviar avaliação do entregador</button>
+                   </div>` : ''}
               ${en.status === 'pendente'
                 ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">Cancelar entrega</button>` : ''}
             </div>`;
@@ -955,7 +992,15 @@
             <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(c.endereco_coleta)}</p>
             <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(c.endereco_entrega)}</p>
           </div>
-          <button onclick="avancarCorrida(${c.id}, '${proximo[0]}')" class="w-full bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white font-bold py-3 rounded-lg transition shadow"> ${proximo[1]}</button>`;
+          ${c.status === 'concluida'
+            ? `<div class="mt-3 pt-3 border-t border-amber-200">
+                <p class="text-xs font-medium text-amber-500 uppercase tracking-wider mb-2">Avalie esta entrega</p>
+                <div id="starsmotoboy${c.id}" class="flex gap-1 text-amber-300 text-xl cursor-pointer" role="radiogroup" aria-label="Avaliar loja">
+                  ${[5,4,3,2,1].map(v => `<span class="star" data-val="${v}" onclick="selecionarEstrela('motoboy', ${c.id}, ${v})" role="radio" aria-label="${v} estrelas">★</span>`).join('')}
+                </div>
+                <textarea id="comentariomotoboy${c.id}" rows="1" placeholder="Comentário sobre a loja (opcional)" class="w-full mt-1 av-input text-sm"></textarea>
+                <button onclick="salvarAvaliacao(${c.id}, 'motoboy')" class="w-full mt-2 py-2 bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white font-bold py-3 rounded-lg transition shadow text-xs">Enviar avaliação da loja</button>
+               </div>` : `<button onclick="avancarCorrida(${c.id}, '${proximo[0]}')" class="w-full bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white font-bold py-3 rounded-lg transition shadow"> ${proximo[1]}</button>`}`;
       }
 
       const lista = $('listaDisponiveis');
