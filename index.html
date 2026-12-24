@@ -71,6 +71,12 @@
   <meta name="theme-color" content="#059669">
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
+  <div id="loadingInicial" class="fixed inset-0 z-50 bg-gray-50 flex items-center justify-center">
+    <div class="flex flex-col items-center gap-3">
+      <div class="w-8 h-8 border-4 border-gray-200 border-t-emerald-600 rounded-full animate-spin"></div>
+      <p class="text-sm text-gray-600 font-medium">Carregando...</p>
+    </div>
+  </div>
 
   <!-- HEADER FIXO -->
   <header class="bg-[var(--av-primary)] text-white shadow-sm z-20 flex-shrink-0">
@@ -417,7 +423,7 @@
     });
 
     // ---------- RECUPERAÇÃO DE SENHA ----------
-    sb.auth.onAuthStateChange(async (event, session) => {
+    sb.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY' && session) {
         $('telaAuth').classList.add('hidden');
         $('telaCompletarCadastro').classList.add('hidden');
@@ -426,7 +432,13 @@
         return;
       }
       if (['SIGNED_OUT', 'TOKEN_REFRESHED', 'USER_DELETED'].includes(event)) {
-        limparSessaoExpirada();
+        // Apenas limpa cache local e mostra tela de login, sem signOut para evitar loop
+        Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+        $('telaAuth').classList.remove('hidden');
+        $('layoutApp').classList.add('hidden');
+        $('telaCompletarCadastro').classList.add('hidden');
+        $('telaNovaSenha').classList.add('hidden');
+        $('loadingInicial')?.classList.add('hidden');
       }
     });
 
@@ -454,7 +466,6 @@
       try {
         const { data: { user }, error } = await sb.auth.getUser();
         if (error || !user) {
-          await sb.auth.signOut({ scope: 'local' });
           Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
           usuarioAtual = null;
           perfilAtual = null;
@@ -462,12 +473,13 @@
           $('layoutApp').classList.add('hidden');
           $('telaCompletarCadastro').classList.add('hidden');
           $('telaNovaSenha').classList.add('hidden');
-          location.reload();
+          $('loadingInicial')?.classList.add('hidden');
         }
       } catch (e) {
-        await sb.auth.signOut({ scope: 'local' });
         Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
-        location.reload();
+        $('telaAuth').classList.remove('hidden');
+        $('layoutApp').classList.add('hidden');
+        $('loadingInicial')?.classList.add('hidden');
       }
     }
 
@@ -1164,16 +1176,41 @@
 
     // Mantém login ao recarregar
     (async () => {
-      await tratarCallbackGoogle();
-      const { data: { user }, error } = await sb.auth.getUser();
-      if (error || !user) {
-        await sb.auth.signOut({ scope: 'local' });
+      let loadingTimer = null;
+      try {
+        // Timeout de segurança: 5 segundos
+        loadingTimer = setTimeout(() => {
+          $('loadingInicial')?.classList.add('hidden');
+          $('telaAuth').classList.remove('hidden');
+          $('layoutApp').classList.add('hidden');
+          console.error('Erro auth: timeout de 5s aguardando resposta do Supabase');
+        }, 5000);
+
+        await tratarCallbackGoogle();
+        const { data: { user }, error } = await sb.auth.getUser();
+        clearTimeout(loadingTimer);
+        if (error || !user) {
+          Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
+          $('telaAuth').classList.remove('hidden');
+          $('layoutApp').classList.add('hidden');
+          $('loadingInicial')?.classList.add('hidden');
+          return;
+        }
+        iniciarSessao(user);
+      } catch (err) {
+        clearTimeout(loadingTimer);
+        console.error('Erro auth:', err);
         Object.keys(localStorage).filter(k => k.startsWith('sb-')).forEach(k => localStorage.removeItem(k));
         $('telaAuth').classList.remove('hidden');
         $('layoutApp').classList.add('hidden');
-        return;
+        $('loadingInicial')?.classList.add('hidden');
+      } finally {
+        $('loadingInicial')?.classList.add('hidden');
+        if (!usuarioAtual && !perfilAtual) {
+          $('telaAuth').classList.remove('hidden');
+          $('layoutApp').classList.add('hidden');
+        }
       }
-      iniciarSessao(user);
     })();
 
     if ('serviceWorker' in navigator) {
