@@ -879,8 +879,23 @@
         if (error) throw error;
         if (!data.length) return lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhuma entrega ainda.</p>';
 
+        // Busca nomes dos entregadores vinculados
+        const entregadores = {};
+        const idsEntregadores = [...new Set(data.filter(en => en.entregador_id).map(en => en.entregador_id))];
+        if (idsEntregadores.length) {
+          const { data: perfis } = await sb.from('perfis').select('id, nome').in('id', idsEntregadores);
+          if (perfis) perfis.forEach(p => { entregadores[p.id] = p.nome; });
+        }
+
+        const fmtHora = (iso) => {
+          if (!iso) return '—';
+          const d = new Date(iso);
+          return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        };
+
         lista.innerHTML = data.map(en => {
           const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100 text-gray-600 border border-gray-200'];
+          const nomeEntregador = en.entregador_id ? (entregadores[en.entregador_id] || '—') : '—';
           return `
             <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
               <div class="flex justify-between items-start">
@@ -888,10 +903,12 @@
                   <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
                   <p class="font-bold text-gray-800">${brl(en.valor_corrida)}</p>
                 </div>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]">${rotulo}</span>
               </div>
-              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)}</p>
-              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)}</p>
+              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Solicitado:</span> ${fmtHora(en.criado_em)}</p>
+              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entregador:</span> ${esc(nomeEntregador)}</p>
+              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)} ${en.horario_coleta ? `(${fmtHora(en.horario_coleta)})` : ''}</p>
+              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)} ${en.horario_entrega ? `(${fmtHora(en.horario_entrega)})` : ''}</p>
               ${en.status === 'pendente'
                 ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">Cancelar entrega</button>` : ''}
             </div>`;
