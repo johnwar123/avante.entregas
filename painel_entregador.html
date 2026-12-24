@@ -1,0 +1,387 @@
+<section id="painelEntregador" class="painel-entregador space-y-6 fade-in">
+  <style>
+    .painel-entregador {
+      --avante-azul-profundo: #0F2C59;
+      --avante-laranja-energia: #FF6B00;
+      --avante-verde-esmeralda: #10B981;
+      --avante-cinza-gelo: #F8F9FA;
+      --avante-branco: #FFFFFF;
+      --avante-petroleo-escuro: #0B132B;
+      --avante-texto-branco: #F8FAFC;
+      --avante-borda: #E2E8F0;
+      --avante-sombra: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+    }
+    .painel-entregador .cabecalho {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      align-items: end;
+    }
+    @media (min-width: 768px) {
+      .painel-entregador .cabecalho {
+        grid-template-columns: 1fr 2fr 2fr;
+      }
+    }
+    .painel-entregador .rotulo {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748B;
+    }
+    .painel-entregador .valor-nome {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--avante-petroleo-escuro);
+    }
+    .painel-entregador .cartao-saldo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.25rem;
+      border-radius: 1rem;
+      background: var(--avante-branco);
+      border: 1px solid var(--avante-borda);
+      box-shadow: var(--avante-sombra);
+    }
+    .painel-entregador .saldo-texto {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #64748B;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .painel-entregador #motoboySaldo {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--avante-azul-profundo);
+    }
+    .painel-entregador .aviso-saldo-baixo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      border-radius: 1rem;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #991B1B;
+      font-size: 0.875rem;
+    }
+    .painel-entregador .aviso-saldo-baixo .titulo {
+      font-weight: 600;
+      color: #991B1B;
+    }
+    .painel-entregador .aviso-saldo-baixo .subtitulo {
+      font-size: 0.75rem;
+      color: #EF4444;
+      opacity: 0.9;
+    }
+    .painel-entregador .box-corrida {
+      padding: 1.5rem;
+      border-radius: 1rem;
+      border: 2px solid #FED7AA;
+      background: #FFF7ED;
+      box-shadow: var(--avante-sombra);
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .painel-entregador .box-corrida .cabecalho-corrida {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .painel-entregador .box-corrida .titulo {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: #9C4221;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .painel-entregador .box-corrida .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .painel-entregador .box-corrida .detalhes {
+      border-top: 1px solid #FED7AA;
+      padding-top: 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+    .painel-entregador .cartao-corridas {
+      padding: 1.5rem;
+      border-radius: 1rem;
+      border: 1px solid var(--avante-borda);
+      background: var(--avante-branco);
+      box-shadow: var(--avante-sombra);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .painel-entregador .cabecalho-corridas {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .painel-entregador .titulo-corridas {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: var(--avante-azul-profundo);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .painel-entregador .badge-tempo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 1rem;
+      border-radius: 9999px;
+      background: #D1FAE5;
+      color: #047857;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .painel-entregador .cartao-corrida {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--avante-borda);
+      background: var(--avante-branco);
+      box-shadow: var(--avante-sombra);
+    }
+    .painel-entregador .linha-corrida {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .painel-entregador .valor-corrida {
+      font-weight: 700;
+      font-size: 1.125rem;
+      color: var(--avante-verde-esmeralda);
+    }
+    .painel-entregador .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 0.375rem;
+      background: #FEF3C7;
+      color: #92400E;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .painel-entregador .endereco {
+      font-size: 0.875rem;
+      color: #475569;
+    }
+    .painel-entregador .endereco span {
+      font-weight: 500;
+      color: #1F2937;
+    }
+    .painel-entregador .rodape-corrida {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--avante-borda);
+    }
+    .painel-entregador .taxa {
+      font-size: 0.75rem;
+      color: #64748B;
+    }
+    .painel-entregador .btn-aceitar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      background: var(--avante-laranja-energia);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.875rem;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .painel-entregador .btn-aceitar:hover {
+      background: #E55100;
+    }
+    .painel-entregador .btn-aceitar:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .painel-entregador .btn-avancar {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 0.5rem;
+      background: var(--avante-laranja-energia);
+      color: #FFFFFF;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-align: center;
+    }
+    .painel-entregador .btn-avancar:hover {
+      background: #E55100;
+    }
+    .painel-entregador .msg-erro {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #991B1B;
+      min-height: 1.2rem;
+    }
+    .painel-entregador .vazio {
+      text-align: center;
+      font-size: 0.875rem;
+      color: #94A3B8;
+      padding: 3rem 0;
+    }
+    /* ===== MODO NOTURNO ENTREGADOR ===== */
+    .painel-entregador.modo-noturno {
+      color: var(--avante-texto-branco);
+    }
+    .painel-entregador.modo-noturno .cartao-saldo,
+    .painel-entregador.modo-noturno .cartao-corridas,
+    .painel-entregador.modo-noturno .cartao-corrida {
+      background: var(--avante-petroleo-escuro);
+      border-color: #1E293B;
+      box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.5);
+    }
+    .painel-entregador.modo-noturno .box-corrida {
+      background: #111827;
+      border-color: #78350F;
+    }
+    .painel-entregador.modo-noturno .valor-nome {
+      color: var(--avante-texto-branco);
+    }
+    .painel-entregador.modo-noturno #motoboySaldo {
+      color: #34D399;
+    }
+    .painel-entregador.modo-noturno .rotulo,
+    .painel-entregador.modo-noturno .saldo-texto,
+    .painel-entregador.modo-noturno .taxa {
+      color: #94A3B8;
+    }
+    .painel-entregador.modo-noturno .titulo {
+      color: #FB923C;
+    }
+    .painel-entregador.modo-noturno .badge {
+      background: #78350F;
+      color: #FCD34D;
+    }
+    .painel-entregador.modo-noturno .titulo-corridas {
+      color: var(--avante-texto-branco);
+    }
+    .painel-entregador.modo-noturno .badge-tempo {
+      background: #064E3B;
+      color: #6EE7B7;
+    }
+    .painel-entregador.modo-noturno .cartao-corrida {
+      background: #111827;
+      border-color: #1E293B;
+    }
+    .painel-entregador.modo-noturno .valor-corrida {
+      color: #34D399;
+    }
+    .painel-entregador.modo-noturno .status-badge {
+      background: #78350F;
+      color: #FCD34D;
+    }
+    .painel-entregador.modo-noturno .endereco {
+      color: #CBD5E1;
+    }
+    .painel-entregador.modo-noturno .endereco span {
+      color: var(--avante-texto-branco);
+    }
+    .painel-entregador.modo-noturno .rodape-corrida {
+      border-color: #1E293B;
+    }
+    .painel-entregador.modo-noturno .aviso-saldo-baixo {
+      background: #7F1D1D;
+      border-color: #450A0A;
+      color: #FCA5A5;
+    }
+    .painel-entregador.modo-noturno .aviso-saldo-baixo .titulo {
+      color: #FCA5A5;
+    }
+    .painel-entregador.modo-noturno .aviso-saldo-baixo .subtitulo {
+      color: #FCA5A5;
+      opacity: 0.9;
+    }
+    .painel-entregador.modo-noturno .btn-aceitar,
+    .painel-entregador.modo-noturno .btn-avancar {
+      background: var(--avante-laranja-energia);
+      color: #FFFFFF;
+    }
+    .painel-entregador.modo-noturno .btn-aceitar:hover,
+    .painel-entregador.modo-noturno .btn-avancar:hover {
+      background: #E55100;
+    }
+    .painel-entregador.modo-noturno .msg-erro {
+      color: #FCA5A5;
+    }
+    .painel-entregador.modo-noturno .vazio {
+      color: #94A3B8;
+    }
+  </style>
+
+  <!-- Header + Saldo + Aviso -->
+  <div class="cabecalho">
+    <div>
+      <p class="rotulo">Entregador</p>
+      <p id="motoboyNome" class="valor-nome"></p>
+    </div>
+    <div class="md:col-span-2">
+      <div class="cartao-saldo">
+        <div>
+          <p class="saldo-texto">Créditos disponíveis</p>
+          <p id="motoboySaldo" class="valor-saldo">R$ 0,00</p>
+        </div>
+      </div>
+    </div>
+    <div class="md:col-span-2">
+      <div id="avisoSaldo" class="hidden aviso-saldo-baixo">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+        <div>
+          <p class="titulo">Saldo baixo</p>
+          <p class="subtitulo">Recarregue créditos com o administrador para aceitar corridas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Corrida em andamento -->
+  <div id="boxCorridaAtual" class="hidden box-corrida fade-in">
+    <div class="cabecalho-corrida">
+      <h3 class="titulo">Corrida em Andamento</h3>
+      <span class="badge">
+        <span class="dot"></span> Ativa
+      </span>
+    </div>
+    <div id="detalhesCorridaAtual" class="detalhes"></div>
+  </div>
+
+  <!-- Corridas disponíveis -->
+  <div class="cartao-corridas">
+    <div class="cabecalho-corridas">
+      <h3 class="titulo-corridas">Corridas Disponíveis</h3>
+      <span class="badge-tempo">
+        <span class="dot"></span> Tempo real
+      </span>
+    </div>
+    <div id="listaDisponiveis" class="space-y-4">
+      <p class="vazio">Nenhuma chamada no momento.</p>
+    </div>
+    <p id="msgMotoboy" class="msg-erro"></p>
+  </div>
+</section>

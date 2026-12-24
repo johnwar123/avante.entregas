@@ -82,7 +82,7 @@
   <header class="bg-[var(--av-primary)] text-white shadow-sm z-20 flex-shrink-0">
     <div class="flex items-center justify-between px-4 py-3">
       <div class="flex items-center gap-3">
-        <div class="w-8 h-8 rounded-lg bg-white text-emerald-600 flex items-center justify-center font-bold text-lg">A</div>
+        <img src="./icons/logo.png" alt="Avante Entregas" class="h-8 w-auto object-contain brightness-0 invert" />
         <div>
           <div class="font-bold text-sm tracking-tight">Avante Entregas</div>
           <div class="text-xs text-emerald-200">Entregas em tempo real</div>
@@ -143,7 +143,7 @@
             </div>
             <a href="#" onclick="esqueciMinhaSenha(event)" class="av-link self-end mb-2">Esqueci minha senha</a>
           </div>
-          <button type="button" id="btnGoogle" onclick="loginComGoogle()" class="mt-3 w-full av-btn flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+          <button type="button" id="btnGoogle" onclick="loginComGoogle()" class="mt-3 w-full av-btn flex items-center justify-center gap-2 bg-white text-gray-800 border border-gray-300 font-medium disabled:opacity-70 disabled:cursor-not-allowed">
             <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07h2.66c1.04 2.05 3.07 3.46 5.5 3.46 1.16 0 2.23-.22 3.23-.6v2.83c-1.73.4-3.63.6-5.62.6-3.53 0-6.47-2.45-7.12-5.75H2.18v2.84C2.18 16.11 4.31 18.37 7.16 18.37c1.03 0 1.99-.27 2.88-.78v-2.03c-.84-.38-1.42-1.13-1.72-2.16z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.57 2.77c.87-2.6 3.3-4.46 6.25-4.46z"/></svg>
             Entrar com Google
           </button>
@@ -985,7 +985,7 @@
                   <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
                   <p class="font-bold text-gray-800 whitespace-nowrap">${brl(en.valor_corrida)}</p>
                 </div>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}>${rotulo}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
               </div>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Solicitado:</span> ${fmtHora(en.criado_em)}</p>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entregador:</span> ${esc(nomeEntregador)}</p>
@@ -1138,7 +1138,7 @@
                   <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
                   <p class="font-bold text-gray-800 whitespace-nowrap">${brl(en.valor_corrida)}</p>
                 </div>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}>${rotulo}</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
               </div>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)}</p>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)}</p>

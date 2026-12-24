@@ -1,4 +1,4 @@
-const CACHE_NAME = "avante-v2";
+const CACHE_NAME = "avante-v3";
 const STATIC_URLS = [
   "/avante.entregas/",
   "/avante.entregas/index.html",
@@ -28,7 +28,14 @@ function hasQueryOrHash(url) {
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_URLS))
+    caches.open(CACHE_NAME).then((cache) => {
+      const promises = STATIC_URLS.map((url) =>
+        cache.add(url).catch((err) => {
+          console.warn("Falha ao cachear " + url + ":", err);
+        })
+      );
+      return Promise.allSettled(promises);
+    })
   );
 });
 
