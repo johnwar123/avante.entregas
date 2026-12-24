@@ -927,16 +927,18 @@
           return `
             <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
               <div class="flex justify-between items-start">
-                <div>
+                <div class="shrink-0">
                   <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
-                  <p class="font-bold text-gray-800">${brl(en.valor_corrida)}</p>
+                  <p class="font-bold text-gray-800 whitespace-nowrap">${brl(en.valor_corrida)}</p>
                 </div>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}>${rotulo}</span>
               </div>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Solicitado:</span> ${fmtHora(en.criado_em)}</p>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entregador:</span> ${esc(nomeEntregador)}</p>
-              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)} ${en.horario_coleta ? `(${fmtHora(en.horario_coleta)})` : ''}</p>
-              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)} ${en.horario_entrega ? `(${fmtHora(en.horario_entrega)})` : ''}</p>
+              <div class="flex flex-col gap-1 w-full">
+                <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)} ${en.horario_coleta ? `(${fmtHora(en.horario_coleta)})` : ''}</p>
+                <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)} ${en.horario_entrega ? `(${fmtHora(en.horario_entrega)})` : ''}</p>
+              </div>
               ${en.status === 'concluida'
                 ? `<div class="mt-3 pt-3 border-t border-gray-100">
                     <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Avalie esta entrega</p>
@@ -1078,15 +1080,15 @@
           return `
             <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
               <div class="flex justify-between items-start">
-                <div>
+                <div class="shrink-0">
                   <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
-                  <p class="font-bold text-gray-800">${brl(en.valor_corrida)}</p>
+                  <p class="font-bold text-gray-800 whitespace-nowrap">${brl(en.valor_corrida)}</p>
                 </div>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}>${rotulo}</span>
               </div>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)}</p>
               <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)}</p>
-              <p class="text-xs text-gray-500">Loja: ${en.loja_id} | Entregador: ${en.entregador_id || '—'}</p>
+              <p class="text-xs text-gray-500">Loja: ${en.loja_id?.slice(0,8)} | Entregador: ${en.entregador_id ? en.entregador_id.slice(0,8) : '—'}</p>
             </div>`;
         }).join('');
       }
