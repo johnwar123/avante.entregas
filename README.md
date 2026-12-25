@@ -11,8 +11,9 @@ App de entregas em tempo real para lojas com entregadores próprios. Tem três p
 2. O entregador vê as entregas pendentes em tempo real e aceita uma. Ao aceitar, o app debita a comissão (10% do valor da corrida) do saldo de créditos dele.
 3. O entregador marca como coletada e depois como concluída.
 4. A loja pode cancelar enquanto a entrega estiver pendente.
+5. Ao criar a entrega, a loja pode usar 'Calcular rota e sugerir frete' para ver uma sugestão de valor.
 
-O valor da corrida é combinado direto entre loja e entregador. O app só controla a comissão, paga com créditos pré-pagos. Entregador novo começa com 10 créditos, e a recarga é feita pelo administrador.
+O valor da corrida é combinado direto entre loja e entregador. O app só controla a comissão, paga com créditos pré-pagos. Entregador novo começa com 10 créditos, e a recarga é feita pelo administrador direto no SQL Editor do Supabase.
 
 ## Tecnologia
 
