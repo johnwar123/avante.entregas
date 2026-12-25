@@ -7,110 +7,206 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .fade-in { animation: fadeIn 0.25s ease-out; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #10b981; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); animation: pulse 2s infinite; }
-    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
-  </style>
-
-  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0F172A;
+      color: #F1F5F9;
+    }
     :root {
-      --av-primary:#0F2C59;
-      --av-primary-hover:#0B2245;
-      --av-accent:#FF6B00;
-      --av-accent-hover:#E55A00;
-      --av-success:#10B981;
-      --av-success-hover:#0D9A6B;
-      --av-bg-light:#F8F9FA;
-      --av-card:#FFFFFF;
-      --av-bg-night:#0B132B;
-      --av-text-night:#F8FAFC;
-      --av-text:#111827;
-      --av-text-muted:#6B7280;
-      --av-border:#E5E7EB;
-      --av-error:#DC2626;
-      --av-radius:0.875rem;
-      --av-shadow:0 10px 25px -5px rgba(15,44,89,0.08),0 4px 6px -2px rgba(15,44,89,0.04);
+      --accent: #F97316;
+      --accent-hover: #EA580C;
+      --bg: #0F172A;
+      --bg-card: #1E293B;
+      --border: #334155;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --success: #4ADE80;
+      --info: #38BDF8;
+      --error: #FCA5A5;
+      --radius-card: 20px;
+      --radius-btn: 14px;
     }
-    [data-theme="night"] {
-      --av-card:var(--av-bg-night);
-      --av-border:#1F2A44;
-      --av-text:var(--av-text-night);
-      --av-text-muted:#9FB0C8;
-      --av-bg-light:#121B33;
+    .fade-in {
+      animation: fadeIn 0.2s ease-out both;
     }
-    .av-card{background:var(--av-card);border:1px solid var(--av-border);border-radius:var(--av-radius);box-shadow:var(--av-shadow)}
-    .av-title{color:var(--av-primary)}
-    .av-muted{color:var(--av-text-muted)}
-    .av-app-icon{background:var(--av-primary)!important;color:#fff}
-    .av-tabs{border-color:var(--av-border)}
-    .av-tab{color:var(--av-text-muted)}
-    .av-tab--active{color:var(--av-primary);border-bottom-color:var(--av-primary);background:rgba(15,44,89,0.06)}
-    .av-field label{color:var(--av-text-muted);font-size:0.75rem;font-weight:500}
-    .av-input{background:var(--av-bg-light);border:1px solid var(--av-border);color:var(--av-text);border-radius:0.625rem;padding:0.75rem 1rem;width:100%;outline:none;font:inherit}
-    .av-input:focus{border-color:var(--av-accent);box-shadow:0 0 0 2px rgba(255,107,0,0.2)}
-    .av-link{color:var(--av-accent);font-size:0.75rem;text-decoration:underline}
-    .av-btn{background:var(--av-card);border:1px solid var(--av-border);color:var(--av-text);border-radius:0.625rem;padding:0.875rem 1rem;width:100%;font-weight:700;cursor:pointer;outline:none;font:inherit}
-    .av-btn:hover{background:var(--av-bg-light)}
-    .av-btn--cta{background:var(--av-accent);border:none;color:#fff;border-radius:0.625rem;padding:0.875rem 1rem;width:100%;font-weight:700;cursor:pointer;outline:none;font:inherit;box-shadow:0 4px 0 rgba(229,90,0,0.35)}
-    .av-btn--cta:hover{background:var(--av-accent-hover)}
-    .av-error{color:var(--av-error)}
-    .av-section-title{font-size:0.75rem;font-weight:700;color:var(--av-primary);text-transform:uppercase;letter-spacing:0.05em}
-    .av-badge{display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 0.875rem;border-radius:9999px;font-size:0.75rem;font-weight:700;border:1px solid}
-    .av-badge--active{background:rgba(16,185,129,0.1);color:var(--av-success);border-color:rgba(16,185,129,0.2)}
-    .av-dot{background:var(--av-success)}
-    [data-theme="night"] .av-input{background:var(--av-bg-light);border-color:var(--av-border);color:var(--av-text)}
-    [data-theme="night"] .av-btn{background:var(--av-bg-light);border-color:var(--av-border);color:var(--av-text)}
-    [data-theme="night"] .av-btn:hover{background:rgba(255,255,255,0.06)}
-    [data-theme="night"] .av-tab--active{background:rgba(255,107,0,0.10)}
-    [data-theme="night"] .av-badge--active{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3)}
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fade-in { animation: none; }
+    }
+    .dot {
+      width: 0.5rem; height: 0.5rem; border-radius: 9999px;
+      background: #4ADE80; box-shadow: 0 0 0 2px rgba(74,222,128,0.2); animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    /* Cartões */
+    .av-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
+    .av-text { color: var(--text); }
+    .av-muted { color: var(--text-muted); }
+    /* Inputs */
+    .av-field label {
+      color: var(--text-muted);
+      font-size: 0.8125rem; /* 13px */
+    }
+    .av-input {
+      background: #0F172A;
+      border: 1px solid #475569;
+      color: #F1F5F9;
+      border-radius: 0.75rem;
+      height: 2.75rem; /* 44px min touch target height */
+      min-height: 2.75rem;
+      padding: 0.5rem 0.875rem;
+      width: 100%;
+      outline: none;
+      font: inherit;
+      font-size: 1rem;
+    }
+    .av-input:focus {
+      border-color: var(--accent);
+      border-width: 2px;
+      outline: none;
+      box-shadow: none;
+    }
+    /* Botões */
+    .av-btn {
+      background: #1E293B;
+      border: 1px solid #334155;
+      color: #F1F5F9;
+      border-radius: 0.875rem; /* 14px */
+      min-height: 3rem; /* 48px */
+      padding: 0.625rem 1rem;
+      width: 100%;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      outline: none;
+      font: inherit;
+      transition: transform 0.1s;
+    }
+    .av-btn:active { transform: scale(0.95); }
+    .av-btn:hover { background: #334155; }
+    .av-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .av-btn--cta {
+      background: var(--accent);
+      border: none;
+      color: #0F172A;
+      border-radius: 0.875rem;
+      min-height: 3rem;
+      padding: 0.625rem 1rem;
+      width: 100%;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      outline: none;
+      font: inherit;
+      transition: transform 0.1s;
+    }
+    .av-btn--cta:active { transform: scale(0.95); }
+    .av-btn--cta:hover { background: var(--accent-hover); }
+    .av-btn--cta:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .av-btn--outline {
+      background: transparent;
+      border: 1px solid #FCA5A5;
+      color: #FCA5A5;
+      border-radius: 0.875rem;
+      min-height: 3rem;
+      padding: 0.625rem 1rem;
+      width: 100%;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      outline: none;
+      font: inherit;
+      transition: transform 0.1s;
+    }
+    .av-btn--outline:active { transform: scale(0.95); }
+    .av-btn--outline:hover { background: rgba(252,165,165,0.1); }
+    /* Badges de status */
+    .av-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.75rem; /* 12px */
+      font-weight: 700;
+    }
+    .av-badge--success { background: rgba(74,222,128,0.12); color: #4ADE80; }
+    .av-badge--info { background: rgba(56,189,248,0.12); color: #38BDF8; }
+    .av-badge--warning { background: rgba(249,115,22,0.12); color: #F97316; }
+    .av-badge--error { background: rgba(252,165,165,0.12); color: #FCA5A5; }
+    .av-dot {
+      width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: #4ADE80;
+    }
+    .av-app-icon {
+      background: var(--accent);
+      color: #0F172A;
+    }
+    .av-section-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .av-link {
+      color: var(--accent);
+      font-size: 0.75rem;
+      text-decoration: underline;
+    }
+    .av-error { color: #FCA5A5; }
   </style>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <meta name="theme-color" content="#059669">
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
-  <div id="loadingInicial" class="fixed inset-0 z-50 bg-gray-50 flex items-center justify-center">
+<body class="bg-[#0F172A] text-[#F1F5F9] font-sans antialiased h-screen flex flex-col overflow-hidden">
+  <div id="loadingInicial" class="fixed inset-0 z-50 bg-[#0F172A] flex items-center justify-center">
     <div class="flex flex-col items-center gap-3">
-      <div class="w-8 h-8 border-4 border-gray-200 border-t-emerald-600 rounded-full animate-spin"></div>
-      <p class="text-sm text-gray-600 font-medium">Carregando...</p>
+      <div class="w-8 h-8 border-4 border-[#334155] border-t-[#F97316] rounded-full animate-spin"></div>
+      <p class="text-sm text-[#94A3B8] font-medium">Carregando...</p>
     </div>
   </div>
 
   <!-- HEADER FIXO -->
-  <header class="bg-[var(--av-primary)] text-white shadow-sm z-20 flex-shrink-0">
+  <header class="bg-[#0F172A] border-b border-[#334155] text-white shadow-sm z-20 flex-shrink-0">
     <div class="flex items-center justify-between px-4 py-3">
       <div class="flex items-center gap-3">
-        <img src="./icons/logo.png" alt="Avante Entregas" class="h-8 w-auto object-contain brightness-0 invert" />
-        <div>
-          <div class="font-bold text-sm tracking-tight">Avante Entregas</div>
-          <div class="text-xs text-emerald-200">Entregas em tempo real</div>
-        </div>
+        <div class="w-8 h-8 bg-[#F97316] rounded-[10px] flex items-center justify-center text-[#0F172A] font-bold text-[14px]">▲</div>
+        <div class="font-extrabold text-[20px] tracking-tight">Avante</div>
       </div>
-      <div class="flex items-center gap-3">
-        <span id="userBadge" class="hidden px-2 py-1 rounded bg-emerald-500/20 text-emerald-100 text-xs font-medium border border-emerald-500/30"></span>
-        <button id="btnPerfil" onclick="abrirPerfil()" class="hidden bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Meu perfil</button>
-        <button id="btnSair" onclick="sair()" class="hidden bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white px-3 py-1.5 rounded-lg text-sm font-medium transition shadow-sm">Sair</button>
+      <div id="headerRight" class="flex items-center gap-3 hidden">
+        <span id="userBadge" class="hidden px-2 py-1.5 rounded bg-[#1E293B] text-[#F1F5F9] text-xs font-medium border border-[#334155]"></span>
+        <button id="btnPerfil" onclick="abrirPerfil()" class="hidden bg-[#F97316] hover:bg-[#EA580C] text-[#0F172A] px-3 py-1.5 rounded-lg text-sm font-bold transition shadow-sm">Meu perfil</button>
+        <button id="btnSair" onclick="sair()" class="hidden bg-[#F97316] hover:bg-[#EA580C] text-[#0F172A] px-3 py-1.5 rounded-lg text-sm font-bold transition shadow-sm">Sair</button>
       </div>
     </div>
   </header>
 
   <!-- CONTEÚDO PRINCIPAL (scrollável) -->
-  <main class="flex-1 overflow-y-auto bg-gray-50 p-4 md:p-6 lg:p-8 relative">
+  <main class="flex-1 overflow-y-auto bg-[#0F172A] p-4 md:p-6 lg:p-8 relative">
 
     <!-- ===== TELA DE AUTENTICAÇÃO ===== -->
     <div id="telaAuth" class="max-w-md mx-auto fade-in">
       <div class="av-card p-6 md:p-8">
         <div class="text-center mb-8">
-          <img src="./icons/logo.png" alt="Avante Entregas" class="w-12 h-auto mx-auto mb-3 object-contain brightness-0 invert" />
+          <div class="w-10 h-10 bg-[#F97316] rounded-[10px] flex items-center justify-center mx-auto mb-3 font-bold text-[#0F172A] text-xl">▲</div>
           <h2 class="av-title text-2xl font-bold">Bem-vindo ao Avante</h2>
           <p class="av-muted text-sm mt-1">Gerencie suas entregas em tempo real</p>
         </div>
 
-        <div class="flex border-b mb-6 av-tabs">
+        <div class="flex border-b border-[#334155] mb-6">
           <button id="tabLogin" onclick="mudarAba('login')" class="av-tab av-tab--active flex-1 py-3 text-sm font-semibold">Entrar</button>
           <button id="tabCadastro" onclick="mudarAba('cadastro')" class="av-tab flex-1 py-3 text-sm font-semibold">Criar Conta</button>
         </div>
@@ -235,24 +331,24 @@
     <div id="layoutApp" class="hidden h-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
 
       <!-- SIDEBAR (desktop) -->
-      <aside class="lg:flex flex-col gap-2 p-2 bg-white rounded-2xl shadow border border-gray-100 sticky top-24">
-        <div class="p-4 border-b border-gray-100 mb-2">
+      <aside class="lg:flex flex-col gap-2 p-2 bg-[#0F172A] rounded-[20px] border border-[#334155] sticky top-24">
+        <div class="p-4 border-b border-[#334155] mb-2">
           <div class="flex items-center gap-2 mb-3">
-            <div class="w-7 h-7 rounded-lg flex items-center justify-center font-bold av-app-icon">A</div>
-            <span class="font-bold text-emerald-700 text-sm">Avante</span>
+            <div class="w-7 h-7 bg-[#F97316] rounded-[10px] flex items-center justify-center font-bold text-[#0F172A] text-xs">▲</div>
+            <span class="font-bold text-[#F1F5F9] text-sm">Avante</span>
           </div>
-          <p id="sidebarNome" class="text-sm font-semibold text-gray-800"></p>
-          <p id="sidebarTipo" class="text-xs text-gray-500"></p>
+          <p id="sidebarNome" class="text-sm font-semibold text-[#F1F5F9]"></p>
+          <p id="sidebarTipo" class="text-xs text-[#94A3B8]"></p>
         </div>
 
         <nav class="space-y-1">
-          <button onclick="irTela('loja')" id="navLoja" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-emerald-50 hover:text-emerald-700">🏪 Minha Loja</button>
-          <button onclick="irTela('entregador')" id="navEntregador" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-emerald-50 hover:text-emerald-700">🏍️ Entregador</button>
-          <button onclick="irTela('admin')" id="navAdmin" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-emerald-50 hover:text-emerald-700">⚙️ Administrador</button>
+          <button onclick="irTela('loja')" id="navLoja" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F1F5F9]">🏪 Minha Loja</button>
+          <button onclick="irTela('entregador')" id="navEntregador" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F1F5F9]">🏍️ Entregador</button>
+          <button onclick="irTela('admin')" id="navAdmin" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F1F5F9]">⚙️ Administrador</button>
         </nav>
 
-        <div class="mt-auto pt-4 border-t border-gray-100">
-          <button onclick="sair()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 transition">Sair da conta</button>
+        <div class="mt-auto pt-4 border-t border-[#334155]">
+          <button onclick="sair()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#FCA5A5] bg-[#FCA5A5]/10 hover:bg-[#FCA5A5]/20 transition">Sair da conta</button>
         </div>
       </aside>
 
@@ -261,7 +357,7 @@
 
         <!-- Top bar móvel (apenas mobile) -->
         <div class="lg:hidden mb-4">
-          <select id="navMobile" onchange="irTela(this.value)" class="w-full p-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <select id="navMobile" onchange="irTela(this.value)" class="w-full p-2.5 border border-[#475569] rounded-lg bg-[#0F172A] text-[#F1F5F9] text-sm">
             <option value="loja">🏪 Minha Loja</option>
             <option value="entregador">🏍️ Entregador</option>
             <option value="admin">⚙️ Administrador</option>
@@ -270,49 +366,55 @@
 
         <!-- ===== PAINEL DA LOJA ===== -->
         <div id="painelLoja" class="space-y-6 fade-in">
+          <!-- Header da loja -->
+          <div class="av-card p-5 md:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <p class="av-section-title">Minha Loja</p>
+              <p id="lojaNome" class="av-title text-lg font-bold"></p>
+            </div>
+            <span id="lojaChip" class="px-3 py-1.5 rounded-lg bg-[#1E293B] border border-[#334155] text-[#94A3B8] text-xs font-semibold"></span>
+          </div>
+
+          <!-- Formulário Nova entrega -->
           <div class="av-card p-5 md:p-7">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
-              <div>
-                <p class="av-section-title">Estabelecimento</p>
-                <p id="lojaNome" class="av-title text-lg font-bold"></p>
-              </div>
-              <span class="av-badge av-badge--active">
-                <span class="w-1.5 h-1.5 rounded-full av-dot"></span>
-                Loja Ativa
-              </span>
+            <div class="mb-5">
+              <h2 class="text-[26px] font-extrabold">Nova entrega</h2>
+              <p class="av-muted text-sm mt-1">O entregador aceita em tempo real.</p>
             </div>
 
             <form onsubmit="criarEntrega(event)" class="space-y-4 av-form">
-              <h3 class="av-section-title text-sm border-b border-border pb-2 mb-1">Chamar Entregador</h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="av-field">
-                  <label class="block mb-1">Endereço de Coleta (Sua Loja)</label>
-                  <input type="text" id="coleta" placeholder="Rua das Flores, 123" required class="av-input" />
-                </div>
-                <div class="av-field">
-                  <label class="block mb-1">Endereço de Entrega (Cliente)</label>
-                  <input type="text" id="entrega" placeholder="Av. Paulista, 1000" required class="av-input" />
-                </div>
+              <div class="av-field">
+                <label class="block mb-1">Coleta</label>
+                <input type="text" id="coleta" placeholder="Endereço de coleta" required class="av-input" />
               </div>
               <div class="av-field">
-                <label class="block mb-1">Valor da Corrida (R$)</label>
-                <input type="number" step="0.50" min="5" id="valor" placeholder="Ex: 10,00" required class="av-input" />
+                <label class="block mb-1">Entrega</label>
+                <input type="text" id="entrega" placeholder="Endereço de entrega" required class="av-input" />
               </div>
-              <button type="submit" class="w-full av-btn--cta">Solicitar Entrega Agora</button>
+              <div class="av-field">
+                <label class="block mb-1">Valor da corrida (R$)</label>
+                <input type="number" step="0.50" min="5" id="valor" placeholder="Ex: 10,00" required class="av-input" />
+                <p class="av-muted text-xs mt-1">Mínimo R$ 5,00. Acerto direto com o entregador.</p>
+              </div>
+              <button type="submit" class="av-btn--cta">Chamar entregador</button>
             </form>
-            <div id="mapa-entrega" class="mt-6 h-64 w-full rounded-xl border border-gray-200"></div>
-            <p id="resumo-rota" class="mt-2 text-sm text-gray-600 text-center"></p>
+
+            <div id="mapa-entrega" class="mt-6 h-64 w-full rounded-xl border border-[#334155] bg-[#0F172A]"></div>
+            <p id="resumo-rota" class="mt-2 text-sm text-[#94A3B8] text-center"></p>
             <p id="msgLoja" class="av-error text-center text-sm min-h-[1.2rem]"></p>
           </div>
 
+          <!-- Minhas entregas -->
           <div class="av-card p-5 md:p-7">
-            <h3 class="av-section-title text-sm mb-4">Suas Entregas Recentes</h3>
-            <div id="listaEntregasLoja" class="space-y-3"></div>
+            <h3 class="av-section-title text-sm mb-4">Minhas entregas</h3>
+            <div id="listaEntregasLoja" class="space-y-3">
+            </div>
           </div>
         </div>
 
         <!-- ===== PAINEL DO ENTREGADOR ===== -->
         <div id="painelEntregador" class="space-y-6 fade-in">
+          <!-- Header do entregador -->
           <div class="av-card p-5 md:p-7 grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
             <div>
               <p class="av-section-title">Entregador</p>
@@ -321,38 +423,43 @@
             <div class="md:col-span-2">
               <div class="flex items-center gap-3">
                 <p class="av-muted text-xs font-medium uppercase tracking-wider">Créditos disponíveis</p>
-                <p id="motoboySaldo" class="av-title text-lg font-bold text-emerald-600">R$ 0,00</p>
+                <p id="motoboySaldo" class="av-title text-lg font-bold text-[#4ADE80]">R$ 0,00</p>
               </div>
             </div>
             <div class="md:col-span-2">
-              <div id="avisoSaldo" class="hidden av-card bg-red-50 border border-red-200 p-3 rounded-lg text-sm flex items-center gap-2">
+              <div id="avisoSaldo" class="hidden av-card border border-[#FCA5A5]/50 bg-[#FCA5A5]/10 p-3 rounded-lg text-sm flex items-center gap-2">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                <span class="font-medium text-red-800">Saldo baixo</span>. Recarregue créditos com o administrador para aceitar corridas.
+                <span class="font-medium text-[#FCA5A5]">Saldo baixo</span>. Recarregue créditos com o administrador para aceitar corridas.
               </div>
             </div>
           </div>
 
-          <!-- Corrida em andamento -->
-          <div id="boxCorridaAtual" class="hidden av-card p-5 md:p-7 space-y-4 fade-in border-amber-200 bg-amber-50">
+          <!-- Corrida em andamento (estrutura mantida; visual detalhado na Tela 3) -->
+          <div id="boxCorridaAtual" class="hidden av-card p-5 md:p-7 space-y-4 fade-in border border-[#F97316]/30">
             <div class="flex items-center justify-between">
               <h3 class="av-title text-sm font-bold">Corrida em Andamento</h3>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F97316]/20 text-[#F97316] text-[10px] font-bold">
                 <span class="dot"></span> Ativa
               </span>
             </div>
-            <div id="detalhesCorridaAtual" class="space-y-3 text-sm border-t border-amber-200 pt-4"></div>
+            <div id="detalhesCorridaAtual" class="space-y-3 text-sm border-t border-[#334155] pt-4"></div>
           </div>
 
           <!-- Corridas disponíveis -->
           <div class="av-card p-5 md:p-7">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="av-title text-sm font-bold">Corridas Disponíveis</h3>
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
-                <span class="dot"></span> Tempo real
-              </span>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5">
+              <div class="flex items-center gap-2">
+                <h3 class="text-[26px] font-extrabold">Corridas disponíveis</h3>
+                <span class="dot"></span>
+                <span id="contadorCorridas" class="av-muted text-sm">0 corridas abertas agora</span>
+              </div>
+              <div class="flex gap-2 overflow-x-auto pb-1">
+                <button id="filtroTodas" class="px-3 py-1.5 rounded-lg bg-[#F97316] text-[#0F172A] text-xs font-bold whitespace-nowrap">Todas</button>
+                <button id="filtroPerto" class="px-3 py-1.5 rounded-lg border border-[#334155] text-[#94A3B8] text-xs font-bold whitespace-nowrap hover:bg-[#334155]/50">Mais perto</button>
+                <button id="filtroValor" class="px-3 py-1.5 rounded-lg border border-[#334155] text-[#94A3B8] text-xs font-bold whitespace-nowrap hover:bg-[#334155]/50">Maior valor</button>
+              </div>
             </div>
             <div id="listaDisponiveis" class="space-y-3">
-              <p class="text-gray-400 text-sm text-center py-8">Nenhuma chamada no momento.</p>
             </div>
             <p id="msgMotoboy" class="av-error text-center text-sm mt-2 min-h-[1.2rem]"></p>
           </div>
@@ -366,8 +473,8 @@
                 <p class="av-section-title">Administrador</p>
                 <p id="adminNome" class="av-title text-lg font-bold"></p>
               </div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
-                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#4ADE80]/20 text-[#4ADE80] text-xs font-bold border border-[#4ADE80]/40">
+                <span class="w-1.5 h-1.5 bg-[#4ADE80] rounded-full"></span>
                 Sistema Online
               </span>
             </div>
@@ -379,27 +486,29 @@
               </div>
               <div class="av-card p-4 rounded-xl">
                 <p class="av-section-title text-xs">Receita Total (R$)</p>
-                <p id="adminReceitaTotal" class="av-title text-2xl font-bold text-emerald-600">R$ 0,00</p>
+                <p id="adminReceitaTotal" class="av-title text-2xl font-bold text-[#4ADE80]">R$ 0,00</p>
               </div>
               <div class="av-card p-4 rounded-xl">
                 <p class="av-section-title text-xs">Pendentes</p>
-                <p id="adminPendentes" class="av-title text-2xl font-bold text-amber-600">0</p>
+                <p id="adminPendentes" class="av-title text-2xl font-bold text-[#F97316]">0</p>
               </div>
               <div class="av-card p-4 rounded-xl">
                 <p class="av-section-title text-xs">Concluídas</p>
-                <p id="adminConcluidas" class="av-title text-2xl font-bold text-emerald-600">0</p>
+                <p id="adminConcluidas" class="av-title text-2xl font-bold text-[#4ADE80]">0</p>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
             <div class="av-card p-5 md:p-7">
               <h3 class="av-section-title text-sm mb-4">Todas as Entregas</h3>
-              <div id="listaTodasEntregas" class="space-y-3"></div>
+              <div id="listaTodasEntregas" class="space-y-3">
+              </div>
             </div>
             <div class="av-card p-5 md:p-7">
               <h3 class="av-section-title text-sm mb-4">Usuários Cadastrados</h3>
-              <div id="listaUsuarios" class="space-y-3"></div>
+              <div id="listaUsuarios" class="space-y-3">
+              </div>
             </div>
           </div>
         </div>
@@ -457,11 +566,11 @@
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     const STATUS = {
-      pendente: ['Aguardando entregador', 'bg-amber-100 text-amber-800 border border-amber-200'],
-      aceita: ['Entregador a caminho', 'bg-blue-100 text-blue-800 border border-blue-200'],
-      coletada: ['Em rota de entrega', 'bg-indigo-100 text-indigo-800 border border-indigo-200'],
-      concluida: ['Concluída', 'bg-emerald-100 text-emerald-800 border border-emerald-200'],
-      cancelada: ['Cancelada', 'bg-gray-100 text-gray-600 border border-gray-200']
+      pendente: ['Pendente', 'av-badge--warning'],
+      aceita: ['A caminho', 'av-badge--info'],
+      coletada: ['Em rota de entrega', 'av-badge--info'],
+      concluida: ['Concluída', 'av-badge--success'],
+      cancelada: ['Cancelada', 'av-badge--error']
     };
 
     // ---------- VALIDAÇÃO DE SESSÃO ----------
@@ -539,19 +648,19 @@
       modoAuth = modo;
       $('camposCadastro').classList.toggle('hidden', modo === 'login');
       $('btnSubmitAuth').innerText = modo === 'login' ? 'Entrar no Sistema' : 'Criar Conta';
-      $('tabLogin').className = modo === 'login' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
-      $('tabCadastro').className = modo === 'cadastro' ? 'flex-1 py-3 text-sm font-semibold text-emerald-600 border-b-2 border-emerald-600 bg-emerald-50' : 'flex-1 py-3 text-sm font-semibold text-gray-400 hover:text-gray-600 transition';
+      $('tabLogin').className = modo === 'login' ? 'flex-1 py-3 text-sm font-semibold text-[#F97316] border-b-2 border-[#F97316] bg-[#1E293B]' : 'flex-1 py-3 text-sm font-semibold text-[#94A3B8] hover:text-[#F1F5F9] transition';
+      $('tabCadastro').className = modo === 'cadastro' ? 'flex-1 py-3 text-sm font-semibold text-[#F97316] border-b-2 border-[#F97316] bg-[#1E293B]' : 'flex-1 py-3 text-sm font-semibold text-[#94A3B8] hover:text-[#F1F5F9] transition';
     }
 
     function irTela(tela) {
       telaAtiva = tela;
       ['painelLoja', 'painelEntregador', 'painelAdmin'].forEach(id => $(id).classList.add('hidden'));
       ['navLoja', 'navEntregador', 'navAdmin'].forEach(id => {
-        $(id).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition text-gray-600 hover:bg-emerald-50 hover:text-emerald-700';
+        $(id).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F1F5F9]';
       });
       $(`painel${tela.charAt(0).toUpperCase() + tela.slice(1)}`).classList.remove('hidden');
       const navMap = { loja: 'navLoja', entregador: 'navEntregador', admin: 'navAdmin' };
-      $(navMap[tela]).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium bg-emerald-50 text-emerald-700 shadow-sm border border-emerald-100';
+      $(navMap[tela]).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/30';
       if (tela === 'loja') carregarEntregasLoja();
       if (tela === 'entregador') atualizarTelaMotoboy();
       if (tela === 'admin') carregarAdmin();
@@ -983,32 +1092,32 @@
           const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100 text-gray-600 border border-gray-200'];
           const nomeEntregador = en.entregador_id ? (entregadores[en.entregador_id] || '—') : '—';
           return `
-            <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
+            <div class="av-card p-4 space-y-3 fade-in">
               <div class="flex justify-between items-start">
                 <div class="shrink-0">
-                  <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
-                  <p class="font-bold text-gray-800 whitespace-nowrap">${brl(en.valor_corrida)}</p>
+                  <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Valor</p>
+                  <p class="font-bold text-[#F1F5F9] whitespace-nowrap">${brl(en.valor_corrida)}</p>
                 </div>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
+                <span class="av-badge ${cor[1]}">${rotulo}</span>
               </div>
-              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Solicitado:</span> ${fmtHora(en.criado_em)}</p>
-              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entregador:</span> ${esc(nomeEntregador)}</p>
+              <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Solicitado:</span> ${fmtHora(en.criado_em)}</p>
+              <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Entregador:</span> ${esc(nomeEntregador)}</p>
               <div class="flex flex-col gap-1 w-full">
-                <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)} ${en.horario_coleta ? `(${fmtHora(en.horario_coleta)})` : ''}</p>
-                <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)} ${en.horario_entrega ? `(${fmtHora(en.horario_entrega)})` : ''}</p>
+                <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Coleta:</span> ${esc(en.endereco_coleta)} ${en.horario_coleta ? `(${fmtHora(en.horario_coleta)})` : ''}</p>
+                <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Entrega:</span> ${esc(en.endereco_entrega)} ${en.horario_entrega ? `(${fmtHora(en.horario_entrega)})` : ''}</p>
               </div>
               ${en.status === 'concluida'
-                ? `<div class="mt-3 pt-3 border-t border-gray-100">
-                    <p class="text-xs font-medium text-gray-500 uppercase tracking-wider mb-2">Avalie esta entrega</p>
-                    <div id="starsloja${en.id}" class="flex gap-1 text-gray-300 text-xl cursor-pointer" role="radiogroup" aria-label="Avaliar entregador">
+                ? `<div class="mt-3 pt-3 border-t border-[#334155]">
+                    <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider mb-2">Avalie esta entrega</p>
+                    <div id="starsloja${en.id}" class="flex gap-1 text-[#94A3B8] text-xl cursor-pointer" role="radiogroup" aria-label="Avaliar entregador">
                       ${[5,4,3,2,1].map(v => `<span class="star" data-val="${v}" onclick="selecionarEstrela('loja', ${en.id}, ${v})" role="radio" aria-label="${v} estrelas">★</span>`).join('')}
                     </div>
                     <textarea id="comentarioloja${en.id}" rows="1" placeholder="Comentário (opcional)" class="w-full mt-1 av-input text-sm"></textarea>
                     <button onclick="salvarAvaliacao(${en.id}, 'loja')" class="w-full mt-2 py-2 av-btn--cta text-xs">Enviar avaliação do entregador</button>
-                   </div>` : ''}
-              ${en.status === 'pendente'
-                ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-2 rounded-lg border border-red-200 text-red-600 text-sm font-medium hover:bg-red-50 transition">Cancelar entrega</button>` : ''}
-            </div>`;
+                    </div>` : ''}
+                    ${en.status === 'pendente'
+                    ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-2 rounded-lg border border-[#FCA5A5]/50 text-[#FCA5A5] text-sm font-medium hover:bg-[#FCA5A5]/10 transition">Cancelar entrega</button>` : ''}
+                    </div>`;
         }).join('');
       } catch (err) {
         lista.innerHTML = '<p class="text-red-600 text-sm py-2 text-center">Erro ao carregar.</p>';
@@ -1047,20 +1156,73 @@
         const c = atual[0];
         const proximo = c.status === 'aceita' ? ['coletada', 'Já coletei o pedido'] : ['concluida', 'Entrega concluída'];
         $('detalhesCorridaAtual').innerHTML = `
-          <div class="space-y-2">
-            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Valor:</span> ${brl(c.valor_corrida)}</p>
-            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(c.endereco_coleta)}</p>
-            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(c.endereco_entrega)}</p>
+          <!-- Botão voltar -->
+          <button onclick="irTela('entregador')" class="w-11 h-11 bg-[#1E293B] border border-[#334155] rounded-lg flex items-center justify-center text-[#F1F5F9] text-lg hover:bg-[#334155] transition">←</button>
+
+          <!-- Cartão: etapas -->
+          <div class="av-card p-4 space-y-4 fade-in">
+            <p class="text-xs font-bold text-[#94A3B8] uppercase tracking-wider">Etapas da corrida</p>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-col items-center gap-2">
+                <div class="w-8 h-8 rounded-full bg-[#4ADE80] flex items-center justify-center text-[#0F172A] font-bold text-xs shadow">✓</div>
+                <p class="text-xs text-[#4ADE80] font-medium">Aceita</p>
+              </div>
+              <div class="w-0.5 h-3 bg-[#334155] mx-1"></div>
+              <div class="flex flex-col items-center gap-2">
+                <div class="w-8 h-8 rounded-full border-2 border-[#F97316] flex items-center justify-center text-[#F97316] font-bold text-xs shadow ring-1 ring-[#F97316]/30">○</div>
+                <p class="text-xs text-[#F97316] font-medium">Coletando</p>
+              </div>
+              <div class="w-0.5 h-3 bg-[#334155] mx-1"></div>
+              <div class="flex flex-col items-center gap-2">
+                <div class="w-8 h-8 rounded-full border-2 border-[#334155] bg-[#0F172A] flex items-center justify-center text-[#94A3B8] font-bold text-xs">○</div>
+                <p class="text-xs text-[#94A3B8] font-medium">Concluída</p>
+              </div>
+            </div>
           </div>
+
+          <!-- Cartão: loja, valor, rota -->
+          <div class="av-card p-4 space-y-3 fade-in">
+            <div class="flex items-start gap-3">
+              <div class="flex flex-col items-center">
+                <div class="w-2 h-2 rounded-full bg-[#F97316] mb-[2px]"></div>
+                <div class="w-0.5 h-6 bg-[#334155]"></div>
+                <div class="w-2 h-2 rounded-full border-2 border-[#334155] bg-[#0F172A] mt-[2px]"></div>
+              </div>
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center gap-1">
+                  <span class="text-xs text-[#94A3B8]">Coleta</span>
+                </div>
+                <p class="text-sm font-semibold">${esc(c.endereco_coleta)}</p>
+                <div class="flex items-center gap-1 mt-2">
+                  <span class="text-xs text-[#94A3B8]">Entrega</span>
+                </div>
+                <p class="text-sm font-semibold">${esc(c.endereco_entrega)}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-[#334155]">
+              <div>
+                <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Valor da corrida</p>
+                <p class="text-[20px] font-extrabold">${brl(c.valor_corrida)}</p>
+              </div>
+              <p class="text-xs text-[#94A3B8]">Aberto</p>
+            </div>
+            <p class="text-xs text-[#94A3B8] mt-2">O valor é acertado direto com a loja.</p>
+          </div>
+
+          <!-- Ações -->
           ${c.status === 'concluida'
-            ? `<div class="mt-3 pt-3 border-t border-amber-200">
-                <p class="text-xs font-medium text-amber-500 uppercase tracking-wider mb-2">Avalie esta entrega</p>
-                <div id="starsmotoboy${c.id}" class="flex gap-1 text-amber-300 text-xl cursor-pointer" role="radiogroup" aria-label="Avaliar loja">
+            ? `<div class="mt-3 pt-3 border-t border-[#334155]">
+                <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider mb-2">Avalie esta entrega</p>
+                <div id="starsmotoboy${c.id}" class="flex gap-1 text-[#94A3B8] text-xl cursor-pointer" role="radiogroup" aria-label="Avaliar loja">
                   ${[5,4,3,2,1].map(v => `<span class="star" data-val="${v}" onclick="selecionarEstrela('motoboy', ${c.id}, ${v})" role="radio" aria-label="${v} estrelas">★</span>`).join('')}
                 </div>
                 <textarea id="comentariomotoboy${c.id}" rows="1" placeholder="Comentário sobre a loja (opcional)" class="w-full mt-1 av-input text-sm"></textarea>
-                <button onclick="salvarAvaliacao(${c.id}, 'motoboy')" class="w-full mt-2 py-2 bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white font-bold py-3 rounded-lg transition shadow text-xs">Enviar avaliação da loja</button>
-               </div>` : `<button onclick="avancarCorrida(${c.id}, '${proximo[0]}')" class="w-full bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white font-bold py-3 rounded-lg transition shadow"> ${proximo[1]}</button>`}`;
+                <button onclick="salvarAvaliacao(${c.id}, 'motoboy')" class="w-full mt-2 py-3 av-btn--cta text-xs">Enviar avaliação da loja</button>
+               </div>` : `<div class="flex flex-col gap-2">
+                <button onclick="avancarCorrida(${c.id}, '${proximo[0]}')" class="av-btn--cta h-[56px] text-xs">Marcar como coletada</button>
+                <button onclick="cancelarCorrida(${c.id})" class="av-btn--outline h-[56px] text-xs">Cancelar corrida</button>
+              </div>`}
+        `;
       }
 
       const lista = $('listaDisponiveis');
@@ -1071,23 +1233,50 @@
       const { data: disp, error: errDisp } = await sb.from('entregas').select('*').eq('status', 'pendente').order('criado_em', { ascending: true });
         if (errDisp) throw errDisp;
       if (!disp || !disp.length) {
-        lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-8">Nenhuma chamada no momento.</p>';
+        lista.innerHTML = '<p class="text-[#94A3B8] text-sm text-center py-8">Nenhuma chamada no momento.</p>';
         return;
       }
       lista.innerHTML = disp.map(c => `
-        <div class="border rounded-xl p-4 space-y-3 fade-in">
+        <div class="av-card p-4 space-y-3 fade-in">
           <div class="flex justify-between items-start">
             <div>
-              <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor da corrida</p>
-              <p class="font-bold text-emerald-700 text-lg">${brl(c.valor_corrida)}</p>
+              <div class="flex items-center gap-2">
+                <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Loja</p>
+                <span class="av-badge av-badge--success">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#4ADE80]"></span>
+                  Nova&nbsp;1&nbsp;min
+                </span>
+              </div>
+              <p id="lojaNomeCorrida${c.id}" class="text-sm font-bold">${esc(c.endereco_coleta || 'Loja')}</p>
             </div>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-700 text-xs font-bold">Pendente</span>
           </div>
-          <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(c.endereco_coleta)}</p>
-          <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(c.endereco_entrega)}</p>
-          <div class="flex items-center justify-between pt-2 border-t border-gray-100">
-            <span class="text-xs text-gray-500">Taxa app: ${brl(c.comissao_app)}</span>
-            <button onclick="aceitarCorrida(${c.id})" ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'disabled' : ''} class="bg-[var(--av-accent)] hover:bg-[var(--av-accent-hover)] text-white font-bold py-2 px-4 rounded-lg transition text-sm ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'opacity-50 cursor-not-allowed' : ''}" title="${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'Saldo insuficiente para aceitar esta corrida' : ''}">Aceitar Corrida</button>
+          <div class="flex items-start gap-3 pt-2">
+            <div class="flex flex-col items-center">
+              <div class="w-2 h-2 rounded-full bg-[#F97316] mb-[2px]"></div>
+              <div class="w-0.5 h-6 bg-[#334155]"></div>
+              <div class="w-2 h-2 rounded-full border-2 border-[#334155] bg-[#0F172A] mt-[2px]"></div>
+            </div>
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-1">
+                <span class="text-xs text-[#94A3B8]">Coleta</span>
+              </div>
+              <p class="text-sm font-semibold">${esc(c.endereco_coleta)}</p>
+              <div class="flex items-center gap-1 mt-2">
+                <span class="text-xs text-[#94A3B8]">Entrega</span>
+              </div>
+              <p class="text-sm font-semibold">${esc(c.endereco_entrega)}</p>
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-[#334155]">
+            <div>
+              <p class="text-[#94A3B8] text-xs">Valor da corrida</p>
+              <p class="text-[24px] font-extrabold">${brl(c.valor_corrida)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <p class="text-[#94A3B8] text-xs">Comissão</p>
+              <p class="text-xs text-[#94A3B8]">${brl(c.comissao_app)}</p>
+            </div>
+            <button onclick="aceitarCorrida(${c.id})" ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'disabled' : ''} class="bg-[#F97316] hover:bg-[#EA580C] text-[#0F172A] font-bold py-2 px-4 rounded-lg transition text-sm min-w-[120px] ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'opacity-50 cursor-not-allowed' : ''}" title="${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'Saldo insuficiente para aceitar esta corrida' : ''}">Aceitar corrida</button>
           </div>
         </div>`).join('');
       } catch (err) {
@@ -1119,6 +1308,18 @@
       }
     }
 
+    async function cancelarCorrida(id) {
+      if (!confirm('Cancelar esta corrida?')) return;
+      try {
+        const { error } = await sb.rpc('atualizar_status_entrega', { p_id: id, p_status: 'cancelada' });
+        if (error) throw error;
+        atualizarTelaMotoboy();
+        toast('Corrida cancelada.');
+      } catch (err) {
+        $('msgMotoboy').innerText = 'Erro: ' + err.message;
+      }
+    }
+
     // ---------- ADMINISTRADOR ----------
     async function carregarAdmin() {
       try {
@@ -1136,17 +1337,17 @@
           if (en.status === 'concluida') concluidas++;
           const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100 text-gray-600 border border-gray-200'];
           return `
-            <div class="border rounded-xl p-4 space-y-2 fade-in ${cor.replace('border ', '')}">
+            <div class="av-card p-4 space-y-3 fade-in">
               <div class="flex justify-between items-start">
                 <div class="shrink-0">
-                  <p class="text-xs font-medium text-gray-500 uppercase tracking-wider">Valor</p>
-                  <p class="font-bold text-gray-800 whitespace-nowrap">${brl(en.valor_corrida)}</p>
+                  <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Valor</p>
+                  <p class="font-bold text-[#F1F5F9] whitespace-nowrap">${brl(en.valor_corrida)}</p>
                 </div>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded text-xs font-bold border ${cor.split('border ')[1]}">${rotulo}</span>
+                <span class="av-badge ${cor[1]}">${rotulo}</span>
               </div>
-              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Coleta:</span> ${esc(en.endereco_coleta)}</p>
-              <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">Entrega:</span> ${esc(en.endereco_entrega)}</p>
-              <p class="text-xs text-gray-500">Loja: ${en.loja_id?.slice(0,8)} | Entregador: ${en.entregador_id ? en.entregador_id.slice(0,8) : '—'}</p>
+              <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Coleta:</span> ${esc(en.endereco_coleta)}</p>
+              <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Entrega:</span> ${esc(en.endereco_entrega)}</p>
+              <p class="text-xs text-[#94A3B8]">Loja: ${en.loja_id?.slice(0,8)} | Entregador: ${en.entregador_id ? en.entregador_id.slice(0,8) : '—'}</p>
             </div>`;
         }).join('');
       }
@@ -1162,16 +1363,16 @@
         listaUsuarios.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhum usuário cadastrado.</p>';
       } else {
         listaUsuarios.innerHTML = perfis.map(p => `
-          <div class="border rounded-xl p-4 space-y-2 fade-in">
+          <div class="av-card p-4 space-y-3 fade-in">
             <div class="flex justify-between items-start">
               <div>
-                <p class="text-sm font-bold text-gray-800">${esc(p.nome)}</p>
-                <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-xs font-bold border ${p.tipo === 'admin' ? 'bg-purple-100 text-purple-800 border-purple-200' : p.tipo === 'loja' ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-blue-100 text-blue-800 border-blue-200'}">${p.tipo}</span>
+                <p class="text-sm font-bold text-[#F1F5F9]">${esc(p.nome)}</p>
+                <span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded text-xs font-bold border ${p.tipo === 'admin' ? 'bg-[#4ADE80]/20 text-[#4ADE80] border-[#4ADE80]/40' : p.tipo === 'loja' ? 'bg-[#4ADE80]/20 text-[#4ADE80] border-[#4ADE80]/40' : 'bg-[#38BDF8]/20 text-[#38BDF8] border-[#38BDF8]/40'}\">${p.tipo}</span>
               </div>
             </div>
-            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">WhatsApp:</span> ${esc(p.telefone || '—')}</p>
-            <p class="text-sm text-gray-600"><span class="font-medium text-gray-800">E-mail:</span> ${esc(p.email || '—')} | <span class="font-medium">Saldo: ${brl(p.saldo_creditos)}</span></p>
-          </div>`).join('');  
+            <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">WhatsApp:</span> ${esc(p.telefone || '—')}</p>
+            <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">E-mail:</span> ${esc(p.email || '—')} | <span class="font-medium text-[#F1F5F9]">Saldo: ${brl(p.saldo_creditos)}</span></p>
+          </div>`).join('');
           }
           } catch (err) {
           $('msgMotoboy').innerText = 'Erro: ' + err.message;
