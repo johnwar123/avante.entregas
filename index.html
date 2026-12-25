@@ -670,6 +670,7 @@
     function irTela(tela) {
       telaAtiva = tela;
       ['painelLoja', 'painelEntregador', 'painelAdmin'].forEach(id => $(id).classList.add('hidden'));
+      $(`painel${tela.charAt(0).toUpperCase() + tela.slice(1)}`).classList.remove('hidden');
       ['navLoja', 'navEntregador', 'navAdmin'].forEach(id => {
         $(id).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F1F5F9]';
         $(id).classList.add('hidden');
