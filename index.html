@@ -201,7 +201,6 @@
     <div id="telaAuth" class="max-w-md mx-auto fade-in">
       <div class="av-card p-6 md:p-8">
         <div class="text-center mb-8">
-          <div class="w-10 h-10 bg-[#F97316] rounded-[10px] flex items-center justify-center mx-auto mb-3 font-bold text-[#0F172A] text-xl">▲</div>
           <h2 class="av-title text-2xl font-bold">Bem-vindo ao Avante</h2>
           <p class="av-muted text-sm mt-1">Gerencie suas entregas em tempo real</p>
         </div>
@@ -353,7 +352,7 @@
       </aside>
 
       <!-- CONTEÚDO DOS PAINÉIS -->
-      <section class="space-y-6">
+      <section class="space-y-6 max-w-xl mx-auto">
 
         <!-- Top bar móvel (apenas mobile) -->
         <div class="lg:hidden mb-4">
@@ -372,7 +371,6 @@
               <p class="av-section-title">Minha Loja</p>
               <p id="lojaNome" class="av-title text-lg font-bold"></p>
             </div>
-            <span id="lojaChip" class="px-3 py-1.5 rounded-lg bg-[#1E293B] border border-[#334155] text-[#94A3B8] text-xs font-semibold"></span>
           </div>
 
           <!-- Formulário Nova entrega -->
@@ -516,6 +514,23 @@
       </section>
     </div>
 
+    <!-- Barra de navegação inferior fixa (apenas mobile < 768px) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#1E293B] border-t border-[#334155]">
+      <div class="flex items-center justify-between px-4 py-3">
+        <button onclick="irTela('loja')" id="navBottomLoja" class="flex flex-col items-center gap-1 text-[#94A3B8] transition">
+          <span class="text-[22px]">🏪</span>
+          <span class="text-[12px] font-medium">Início</span>
+        </button>
+        <button onclick="irTela('entregador')" id="navBottomEntregador" class="flex flex-col items-center gap-1 text-[#94A3B8] transition">
+          <span class="text-[22px]">🏍️</span>
+          <span class="text-[12px] font-medium">Histórico</span>
+        </button>
+        <button onclick="abrirPerfil()" id="navBottomPerfil" class="flex flex-col items-center gap-1 text-[#94A3B8] transition">
+          <span class="text-[22px]">👤</span>
+          <span class="text-[12px] font-medium">Perfil</span>
+        </button>
+      </div>
+    </nav>
   </main>
 
   <!-- TOAST -->
@@ -657,9 +672,11 @@
       ['painelLoja', 'painelEntregador', 'painelAdmin'].forEach(id => $(id).classList.add('hidden'));
       ['navLoja', 'navEntregador', 'navAdmin'].forEach(id => {
         $(id).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition text-[#94A3B8] hover:bg-[#1E293B] hover:text-[#F1F5F9]';
+        $(id).classList.add('hidden');
       });
-      $(`painel${tela.charAt(0).toUpperCase() + tela.slice(1)}`).classList.remove('hidden');
+      const tipo = (perfilAtual && perfilAtual.tipo) || tela;
       const navMap = { loja: 'navLoja', entregador: 'navEntregador', admin: 'navAdmin' };
+      $(navMap[tela]).classList.remove('hidden');
       $(navMap[tela]).className = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-[#F97316]/10 text-[#F97316] border border-[#F97316]/30';
       if (tela === 'loja') carregarEntregasLoja();
       if (tela === 'entregador') atualizarTelaMotoboy();
