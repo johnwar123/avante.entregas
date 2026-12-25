@@ -68,6 +68,8 @@
     [data-theme="night"] .av-badge--active{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3)}
   </style>
   <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <meta name="theme-color" content="#059669">
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex flex-col overflow-hidden">
@@ -298,6 +300,8 @@
               </div>
               <button type="submit" class="w-full av-btn--cta">Solicitar Entrega Agora</button>
             </form>
+            <div id="mapa-entrega" class="mt-6 h-64 w-full rounded-xl border border-gray-200"></div>
+            <p id="resumo-rota" class="mt-2 text-sm text-gray-600 text-center"></p>
             <p id="msgLoja" class="av-error text-center text-sm min-h-[1.2rem]"></p>
           </div>
 
@@ -1212,6 +1216,114 @@
         }
       }
     })();
+
+    // ---------- MAPA E ROTA (Leaflet + Nominatim + OSRM) ----------
+
+    // Botão de cálculo de rota no formulário da loja
+    const formLoja = document.querySelector('form[onsubmit="criarEntrega(event)"]');
+    if (formLoja) {
+      const btnCalcular = document.createElement('button');
+      btnCalcular.type = 'button';
+      btnCalcular.className = 'w-full av-btn mb-2';
+      btnCalcular.textContent = 'Calcular rota e sugerir frete';
+      btnCalcular.onclick = calcularRotaEFrete;
+      formLoja.prepend(btnCalcular);
+    }
+
+    let mapa = null;
+    let camadaRota = null;
+    let marcadorOrigem = null;
+    let marcadorDestino = null;
+
+    function initMapa() {
+      if (mapa) return;
+      mapa = L.map('mapa-entrega').setView([-3.6880, -40.3497], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(mapa);
+    }
+
+    function limparMarcadores() {
+      if (marcadorOrigem) { mapa.removeLayer(marcadorOrigem); marcadorOrigem = null; }
+      if (marcadorDestino) { mapa.removeLayer(marcadorDestino); marcadorDestino = null; }
+    }
+
+    // 1. Converte texto de endereço em Latitude e Longitude (Nominatim gratuito)
+    async function buscarCoordenadas(endereco) {
+      const query = encodeURIComponent(`${endereco}, Sobral, CE, Brasil`);
+      const url = `https://nominatim.openstreetmap.org/search?q=${query}&limit=1&format=json`;
+      const resposta = await fetch(url, {
+        headers: { 'User-Agent': 'AvanteEntregas/1.0 (franc)' }
+      });
+      const dados = await resposta.json();
+
+      if (!dados || dados.length === 0) throw new Error(`Endereço não encontrado: ${endereco}`);
+      return { lat: parseFloat(dados[0].lat), lon: parseFloat(dados[0].lon) };
+    }
+
+    // 2. Calcula distância real pelas ruas (OSRM) e define o valor
+    async function calcularRotaEFrete() {
+      const coletaTxt = document.getElementById('coleta').value;
+      const entregaTxt = document.getElementById('entrega').value;
+      const resumoEl = document.getElementById('resumo-rota');
+
+      if (!coletaTxt || !entregaTxt) {
+        alert('Preencha os dois endereços primeiro.');
+        return;
+      }
+
+      try {
+        initMapa();
+        limparMarcadores();
+        if (camadaRota) { mapa.removeLayer(camadaRota); camadaRota = null; }
+
+        const origem = await buscarCoordenadas(coletaTxt);
+        const destino = await buscarCoordenadas(entregaTxt);
+
+        // Consulta rota de carro/moto no servidor público OSRM
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origem.lon},${origem.lat};${destino.lon},${destino.lat}?overview=full&geometries=geojson`;
+        const resRota = await fetch(osrmUrl);
+        const dadosRota = await resRota.json();
+
+        if (dadosRota.code !== 'Ok') throw new Error('Não foi possível traçar a rota.');
+
+        const rota = dadosRota.routes[0];
+        const distanciaKm = rota.distance / 1000;
+        const tempoMin = Math.ceil(rota.duration / 60);
+
+        // === SUA REGRA DE PRECIFICAÇÃO AQUI ===
+        const taxaBase = 5.00;
+        const kmIncluso = 2.0;
+        const valorPorKmExtra = 1.50;
+
+        let valorFinal = taxaBase;
+        if (distanciaKm > kmIncluso) {
+          valorFinal += (distanciaKm - kmIncluso) * valorPorKmExtra;
+        }
+
+        valorFinal = Math.ceil(valorFinal * 2) / 2;
+
+        const campoValor = document.getElementById('valor');
+        if (campoValor) campoValor.value = valorFinal.toFixed(2);
+
+        if (resumoEl) {
+          resumoEl.innerText = `Distância: ${distanciaKm.toFixed(1)} km (~${tempoMin} min)  Frete: R$ ${valorFinal.toFixed(2)}`;
+        }
+
+        // Desenha a linha azul da rota no mapa
+        camadaRota = L.geoJSON(rota.geometry, {
+          style: { color: '#2563eb', weight: 5 }
+        }).addTo(mapa);
+
+        marcadorOrigem = L.marker([origem.lat, origem.lon]).addTo(mapa).bindPopup('Coleta').openPopup();
+        marcadorDestino = L.marker([destino.lat, destino.lon]).addTo(mapa).bindPopup('Entrega');
+
+        mapa.fitBounds(camadaRota.getBounds(), { padding: [20, 20] });
+
+      } catch (erro) {
+        alert(erro.message);
+      }
+    }
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js', { scope: '/avante.entregas/' })
