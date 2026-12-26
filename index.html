@@ -145,6 +145,7 @@
     .av-badge--info { background: rgba(56,189,248,0.12); color: #38BDF8; }
     .av-badge--warning { background: rgba(249,115,22,0.12); color: #F97316; }
     .av-badge--error { background: rgba(252,165,165,0.12); color: #FCA5A5; }
+    .av-badge--secondary { background: rgba(148,163,184,0.12); color: #94A3B8; }
     .av-dot {
       width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: #4ADE80;
     }
@@ -195,7 +196,7 @@
   </header>
 
   <!-- CONTEÚDO PRINCIPAL (scrollável) -->
-  <main class="flex-1 overflow-y-auto bg-[#0F172A] p-4 md:p-6 lg:p-8 relative">
+  <main class="flex-1 overflow-y-auto bg-[#0F172A] p-4 md:p-6 lg:p-8 relative pb-20 md:pb-0">
 
     <!-- ===== TELA DE AUTENTICAÇÃO ===== -->
     <div id="telaAuth" class="max-w-md mx-auto fade-in">
@@ -302,7 +303,7 @@
 
   <!-- ===== MODAL DE PERFIL ===== -->
   <div id="modalPerfil" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-    <div class="av-card rounded-2xl shadow-xl border border-gray-100 w-full max-w-md mx-4 p-6 fade-in">
+    <div class="av-card shadow-xl border border-[#334155] w-full max-w-md mx-4 p-6 fade-in">
       <div class="text-center mb-6">
         <div class="w-10 h-10 rounded-xl flex items-center justify-center mx-auto font-bold text-lg mb-3 av-app-icon">A</div>
         <h3 class="av-title text-lg font-bold">Meu perfil</h3>
@@ -327,15 +328,11 @@
   </div>
 
   <!-- ===== LAYOUT DOS PAINÉIS (sidebar + conteúdo) ===== -->
-    <div id="layoutApp" class="hidden h-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+    <div id="layoutApp" class="hidden h-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[280px_1fr] gap-6">
 
       <!-- SIDEBAR (desktop) -->
-      <aside class="lg:flex flex-col gap-2 p-2 bg-[#0F172A] rounded-[20px] border border-[#334155] sticky top-24">
+      <aside class="hidden md:flex flex-col gap-2 p-2 bg-[#0F172A] rounded-[20px] border border-[#334155] sticky top-24">
         <div class="p-4 border-b border-[#334155] mb-2">
-          <div class="flex items-center gap-2 mb-3">
-            <div class="w-7 h-7 bg-[#F97316] rounded-[10px] flex items-center justify-center font-bold text-[#0F172A] text-xs">▲</div>
-            <span class="font-bold text-[#F1F5F9] text-sm">Avante</span>
-          </div>
           <p id="sidebarNome" class="text-sm font-semibold text-[#F1F5F9]"></p>
           <p id="sidebarTipo" class="text-xs text-[#94A3B8]"></p>
         </div>
@@ -397,7 +394,7 @@
               <button type="submit" class="av-btn--cta">Chamar entregador</button>
             </form>
 
-            <div id="mapa-entrega" class="mt-6 h-64 w-full rounded-xl border border-[#334155] bg-[#0F172A]"></div>
+            <div id="mapa-entrega" class="mt-6 hidden h-[220px] w-full rounded-[20px] border border-[#334155] bg-[#0F172A]"></div>
             <p id="resumo-rota" class="mt-2 text-sm text-[#94A3B8] text-center"></p>
             <p id="msgLoja" class="av-error text-center text-sm min-h-[1.2rem]"></p>
           </div>
@@ -452,9 +449,9 @@
                 <span id="contadorCorridas" class="av-muted text-sm">0 corridas abertas agora</span>
               </div>
               <div class="flex gap-2 overflow-x-auto pb-1">
-                <button id="filtroTodas" class="px-3 py-1.5 rounded-lg bg-[#F97316] text-[#0F172A] text-xs font-bold whitespace-nowrap">Todas</button>
-                <button id="filtroPerto" class="px-3 py-1.5 rounded-lg border border-[#334155] text-[#94A3B8] text-xs font-bold whitespace-nowrap hover:bg-[#334155]/50">Mais perto</button>
-                <button id="filtroValor" class="px-3 py-1.5 rounded-lg border border-[#334155] text-[#94A3B8] text-xs font-bold whitespace-nowrap hover:bg-[#334155]/50">Maior valor</button>
+                <button id="filtroTodas" class="px-3 py-2 rounded-lg bg-[#F97316] text-[#0F172A] text-xs font-bold whitespace-nowrap min-h-[2.75rem]">Todas</button>
+                <button id="filtroPerto" class="px-3 py-2 rounded-lg border border-[#334155] text-[#94A3B8] text-xs font-bold whitespace-nowrap hover:bg-[#334155]/50 min-h-[2.75rem]">Mais perto</button>
+                <button id="filtroValor" class="px-3 py-2 rounded-lg border border-[#334155] text-[#94A3B8] text-xs font-bold whitespace-nowrap hover:bg-[#334155]/50 min-h-[2.75rem]">Maior valor</button>
               </div>
             </div>
             <div id="listaDisponiveis" class="space-y-3">
@@ -515,7 +512,7 @@
     </div>
 
     <!-- Barra de navegação inferior fixa (apenas mobile < 768px) -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#1E293B] border-t border-[#334155]">
+    <nav id="navBottom" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#1E293B] border-t border-[#334155]">
       <div class="flex items-center justify-between px-4 py-3">
         <button onclick="irTela('loja')" id="navBottomLoja" class="flex flex-col items-center gap-1 text-[#94A3B8] transition">
           <span class="text-[22px]">🏪</span>
@@ -523,11 +520,15 @@
         </button>
         <button onclick="irTela('entregador')" id="navBottomEntregador" class="flex flex-col items-center gap-1 text-[#94A3B8] transition">
           <span class="text-[22px]">🏍️</span>
-          <span class="text-[12px] font-medium">Histórico</span>
+          <span class="text-[12px] font-medium">Corridas</span>
         </button>
         <button onclick="abrirPerfil()" id="navBottomPerfil" class="flex flex-col items-center gap-1 text-[#94A3B8] transition">
           <span class="text-[22px]">👤</span>
           <span class="text-[12px] font-medium">Perfil</span>
+        </button>
+        <button onclick="sair()" id="navBottomSair" class="flex flex-col items-center gap-1 text-[#94A3B8] transition">
+          <span class="text-[22px]">🚪</span>
+          <span class="text-[12px] font-medium">Sair</span>
         </button>
       </div>
     </nav>
@@ -582,10 +583,10 @@
 
     const STATUS = {
       pendente: ['Pendente', 'av-badge--warning'],
-      aceita: ['A caminho', 'av-badge--info'],
-      coletada: ['Em rota de entrega', 'av-badge--info'],
+      aceita: ['Aceita', 'av-badge--info'],
+      coletada: ['Coletada', 'av-badge--info'],
       concluida: ['Concluída', 'av-badge--success'],
-      cancelada: ['Cancelada', 'av-badge--error']
+      cancelada: ['Cancelada', 'av-badge--secondary']
     };
 
     // ---------- VALIDAÇÃO DE SESSÃO ----------
@@ -683,6 +684,14 @@
       if (tela === 'entregador') atualizarTelaMotoboy();
       if (tela === 'admin') carregarAdmin();
       $('navMobile').value = tela;
+
+      // Barra inferior móvel: item ativo laranja #F97316, inativos #94A3B8
+      const btnsBottom = { loja: 'navBottomLoja', entregador: 'navBottomEntregador', admin: 'navBottomPerfil' };
+      Object.entries(btnsBottom).forEach(([t, id]) => {
+        const el = $(id);
+        const ativo = t === tela;
+        el.className = 'flex flex-col items-center gap-1 transition ' + (ativo ? 'text-[#F97316]' : 'text-[#94A3B8]');
+      });
     }
 
     // ---------- AUTH ----------
@@ -1090,7 +1099,7 @@
           .eq('loja_id', usuarioAtual.id)
           .order('criado_em', { ascending: false }).limit(20);
         if (error) throw error;
-        if (!data.length) return lista.innerHTML = '<p class="text-gray-400 text-sm text-center py-4">Nenhuma entrega ainda.</p>';
+        if (!data.length) return lista.innerHTML = '<div class="av-card p-12 text-center"><div class="w-12 h-12 rounded-full bg-[#334155]/50 flex items-center justify-center mx-auto mb-3 text-[#94A3B8]">📦</div><p class="text-[#94A3B8] text-sm font-medium">Nenhuma entrega ainda.</p><p class="text-xs text-[#64748B] mt-1">As solicitações que você criar aparecem aqui.</p></div>';
 
         // Busca nomes dos entregadores vinculados
         const entregadores = {};
@@ -1107,22 +1116,34 @@
         };
 
         lista.innerHTML = data.map(en => {
-          const [rotulo, cor] = STATUS[en.status] || [en.status, 'bg-gray-100 text-gray-600 border border-gray-200'];
+          const [rotulo, cor] = STATUS[en.status] || [en.status, 'av-badge--secondary'];
           const nomeEntregador = en.entregador_id ? (entregadores[en.entregador_id] || '—') : '—';
           return `
-            <div class="av-card p-4 space-y-3 fade-in">
-              <div class="flex justify-between items-start">
-                <div class="shrink-0">
-                  <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Valor</p>
-                  <p class="font-bold text-[#F1F5F9] whitespace-nowrap">${brl(en.valor_corrida)}</p>
+            <div class="av-card p-5 space-y-4 fade-in">
+              <div class="flex justify-between items-start gap-3">
+                <div class="flex-1 min-w-0">
+                  <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Endereço de entrega</p>
+                  <p class="text-sm font-semibold text-[#F1F5F9] break-words">${esc(en.endereco_entrega)}</p>
                 </div>
-                <span class="av-badge ${cor[1]}">${rotulo}</span>
+                <span class="av-badge ${cor[1]} whitespace-nowrap">${rotulo}</span>
               </div>
-              <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Solicitado:</span> ${fmtHora(en.criado_em)}</p>
-              <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Entregador:</span> ${esc(nomeEntregador)}</p>
-              <div class="flex flex-col gap-1 w-full">
-                <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Coleta:</span> ${esc(en.endereco_coleta)} ${en.horario_coleta ? `(${fmtHora(en.horario_coleta)})` : ''}</p>
-                <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Entrega:</span> ${esc(en.endereco_entrega)} ${en.horario_entrega ? `(${fmtHora(en.horario_entrega)})` : ''}</p>
+              <div class="flex items-center justify-between gap-3 pt-3 border-t border-[#334155]">
+                <div>
+                  <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Valor da corrida</p>
+                  <p class="text-[20px] font-extrabold text-[#F1F5F9]">${brl(en.valor_corrida)}</p>
+                </div>
+                ${en.status === 'pendente'
+                  ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-3 rounded-lg border border-[#FCA5A5] text-[#FCA5A5] text-sm font-medium hover:bg-[#FCA5A5]/10 transition">Cancelar entrega</button>`
+                  : `<button class="w-full py-3 rounded-lg border border-[#334155] text-[#94A3B8] text-sm font-medium hover:bg-[#334155]/10 transition" disabled>—</button>`}
+              </div>
+              <div class="relative ml-1 space-y-2">
+                <div class="absolute left-0 top-1 w-1 h-1 rounded-full bg-[#F97316]"></div>
+                <div class="absolute left-0 top-6 bottom-1 w-0.5 bg-[#334155]"></div>
+                <div class="absolute left-0 bottom-0 w-1 h-1 rounded-full border-2 border-[#334155] bg-[#0F172A]"></div>
+                <div class="pl-4">
+                  <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Coleta:</span> ${esc(en.endereco_coleta)} ${en.horario_coleta ? `(${fmtHora(en.horario_coleta)})` : ''}</p>
+                  <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Entrega:</span> ${esc(en.endereco_entrega)} ${en.horario_entrega ? `(${fmtHora(en.horario_entrega)})` : ''}</p>
+                </div>
               </div>
               ${en.status === 'concluida'
                 ? `<div class="mt-3 pt-3 border-t border-[#334155]">
@@ -1132,10 +1153,8 @@
                     </div>
                     <textarea id="comentarioloja${en.id}" rows="1" placeholder="Comentário (opcional)" class="w-full mt-1 av-input text-sm"></textarea>
                     <button onclick="salvarAvaliacao(${en.id}, 'loja')" class="w-full mt-2 py-2 av-btn--cta text-xs">Enviar avaliação do entregador</button>
-                    </div>` : ''}
-                    ${en.status === 'pendente'
-                    ? `<button onclick="cancelarEntrega(${en.id})" class="w-full py-2 rounded-lg border border-[#FCA5A5]/50 text-[#FCA5A5] text-sm font-medium hover:bg-[#FCA5A5]/10 transition">Cancelar entrega</button>` : ''}
-                    </div>`;
+                  </div>` : ''}
+            </div>`;
         }).join('');
       } catch (err) {
         lista.innerHTML = '<p class="text-red-600 text-sm py-2 text-center">Erro ao carregar.</p>';
@@ -1251,13 +1270,13 @@
       const { data: disp, error: errDisp } = await sb.from('entregas').select('*').eq('status', 'pendente').order('criado_em', { ascending: true });
         if (errDisp) throw errDisp;
       if (!disp || !disp.length) {
-        lista.innerHTML = '<p class="text-[#94A3B8] text-sm text-center py-8">Nenhuma chamada no momento.</p>';
+        lista.innerHTML = '<div class="av-card p-12 text-center"><div class="w-12 h-12 rounded-full bg-[#334155]/50 flex items-center justify-center mx-auto mb-3 text-[#94A3B8]">🏍️</div><p class="text-[#94A3B8] text-sm font-medium">Nenhuma chamada no momento.</p><p class="text-xs text-[#64748B] mt-1">Novas corridas aparecem aqui quando uma loja solicitar entrega.</p></div>';
         return;
       }
       lista.innerHTML = disp.map(c => `
-        <div class="av-card p-4 space-y-3 fade-in">
-          <div class="flex justify-between items-start">
-            <div>
+        <div class="av-card p-5 space-y-4 fade-in">
+          <div class="flex justify-between items-start gap-3">
+            <div class="flex-1 min-w-0">
               <div class="flex items-center gap-2">
                 <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Loja</p>
                 <span class="av-badge av-badge--success">
@@ -1265,36 +1284,28 @@
                   Nova&nbsp;1&nbsp;min
                 </span>
               </div>
-              <p id="lojaNomeCorrida${c.id}" class="text-sm font-bold">${esc(c.endereco_coleta || 'Loja')}</p>
+              <p class="text-sm font-semibold text-[#F1F5F9] break-words">${esc(c.endereco_coleta || 'Loja')}</p>
             </div>
           </div>
-          <div class="flex items-start gap-3 pt-2">
-            <div class="flex flex-col items-center">
-              <div class="w-2 h-2 rounded-full bg-[#F97316] mb-[2px]"></div>
-              <div class="w-0.5 h-6 bg-[#334155]"></div>
-              <div class="w-2 h-2 rounded-full border-2 border-[#334155] bg-[#0F172A] mt-[2px]"></div>
-            </div>
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center gap-1">
-                <span class="text-xs text-[#94A3B8]">Coleta</span>
-              </div>
-              <p class="text-sm font-semibold">${esc(c.endereco_coleta)}</p>
-              <div class="flex items-center gap-1 mt-2">
-                <span class="text-xs text-[#94A3B8]">Entrega</span>
-              </div>
-              <p class="text-sm font-semibold">${esc(c.endereco_entrega)}</p>
+          <div class="relative ml-1 space-y-2">
+            <div class="absolute left-0 top-1 w-1 h-1 rounded-full bg-[#F97316]"></div>
+            <div class="absolute left-0 top-6 bottom-1 w-0.5 bg-[#334155]"></div>
+            <div class="absolute left-0 bottom-0 w-1 h-1 rounded-full border-2 border-[#334155] bg-[#0F172A]"></div>
+            <div class="pl-4">
+              <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Coleta:</span> ${esc(c.endereco_coleta)}</p>
+              <p class="text-sm text-[#94A3B8]"><span class="font-medium text-[#F1F5F9]">Entrega:</span> ${esc(c.endereco_entrega)}</p>
             </div>
           </div>
-          <div class="flex items-center justify-between pt-3 border-t border-[#334155]">
+          <div class="flex items-center justify-between gap-3 pt-3 border-t border-[#334155]">
             <div>
-              <p class="text-[#94A3B8] text-xs">Valor da corrida</p>
-              <p class="text-[24px] font-extrabold">${brl(c.valor_corrida)}</p>
+              <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Valor da corrida</p>
+              <p class="text-[20px] font-extrabold text-[#F1F5F9]">${brl(c.valor_corrida)}</p>
             </div>
             <div class="flex items-center gap-2">
-              <p class="text-[#94A3B8] text-xs">Comissão</p>
-              <p class="text-xs text-[#94A3B8]">${brl(c.comissao_app)}</p>
+              <p class="text-xs font-medium text-[#94A3B8] uppercase tracking-wider">Comissão</p>
+              <p class="text-sm text-[#94A3B8]">${brl(c.comissao_app)}</p>
             </div>
-            <button onclick="aceitarCorrida(${c.id})" ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'disabled' : ''} class="bg-[#F97316] hover:bg-[#EA580C] text-[#0F172A] font-bold py-2 px-4 rounded-lg transition text-sm min-w-[120px] ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'opacity-50 cursor-not-allowed' : ''}" title="${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'Saldo insuficiente para aceitar esta corrida' : ''}">Aceitar corrida</button>
+            <button onclick="aceitarCorrida(${c.id})" ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'disabled' : ''} class="w-full py-3 av-btn--cta text-sm font-medium ${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'opacity-50 cursor-not-allowed' : ''}" title="${Number(perfilAtual?.saldo_creditos || 0) < Number(c.comissao_app || 0) ? 'Saldo insuficiente para aceitar esta corrida' : ''}">Aceitar corrida</button>
           </div>
         </div>`).join('');
       } catch (err) {
@@ -1487,7 +1498,7 @@
       const resumoEl = document.getElementById('resumo-rota');
 
       if (!coletaTxt || !entregaTxt) {
-        alert('Preencha os dois endereços primeiro.');
+        toast('Preencha os dois endereços primeiro.', 'erro');
         return;
       }
 
@@ -1505,7 +1516,6 @@
         const dadosRota = await resRota.json();
 
         if (dadosRota.code !== 'Ok') throw new Error('Não foi possível traçar a rota.');
-
         const rota = dadosRota.routes[0];
         const distanciaKm = rota.distance / 1000;
         const tempoMin = Math.ceil(rota.duration / 60);
@@ -1539,8 +1549,13 @@
 
         mapa.fitBounds(camadaRota.getBounds(), { padding: [20, 20] });
 
+        // Mostra o mapa apenas após rota calculada com sucesso
+        $('mapa-entrega').classList.remove('hidden');
+        setTimeout(() => mapa.invalidateSize(), 0);
+
       } catch (erro) {
-        alert(erro.message);
+        $('mapa-entrega').classList.add('hidden');
+        toast(erro.message, 'erro');
       }
     }
 
